@@ -105,6 +105,9 @@ lang: hu
 language: _language-hu.yml
 filters:
   - pannon
+  # a programokat indító és a külső hivatkozások új böngészőlapon nyílnak meg
+  - path: _extensions/pannon/uj-lap.lua
+    at: post-render
 
 crossref:
   fig-title: "ábra"
