@@ -8,6 +8,9 @@ project:
     - assets/social-preview.png
     - data/*.csv
     - data/*.csv.gz
+    - oktatas/index.html
+    - oktatas/tesztek/
+    - oktatas/diasorok/
   render:
     - index.qmd
     - "chapters/*.qmd"
@@ -38,6 +41,8 @@ book:
     title: "Adatbányászat"
     logo-href: https://complexsystemsintelligence.github.io/adatbanyaszat/
     right:
+      - text: "Órai anyagok"
+        href: https://complexsystemsintelligence.github.io/adatbanyaszat/oktatas/
       - text: "Összes tankönyv"
         href: https://complexsystemsintelligence.github.io/#textbooks
   sidebar:

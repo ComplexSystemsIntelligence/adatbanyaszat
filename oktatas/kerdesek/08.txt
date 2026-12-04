@@ -1,0 +1,116 @@
+# 8. Regresszió
+
+@ sec-linearis
+E: Mik a normálegyenletek?
++ XᵀX θ̂ = Xᵀy, a hibanégyzetösszeg gradiensének nullává tételéből
+- θ̂ = Xy
+- XXᵀ θ̂ = y
+- y = Xθ + ε
+= Ha XᵀX invertálható, θ̂ = (XᵀX)⁻¹Xᵀy.
+
+E: Miért nem érdemes a (XᵀX)⁻¹Xᵀy képletet közvetlenül, mátrixinvertálással számolni?
++ mert XᵀX kondíciószáma X kondíciószámának négyzete, így közel kollineáris változóknál az invertálás numerikusan instabil; a QR- vagy SVD-felbontás a stabil út
+- mert lassabb, de pontosabb
+- mert csak két változóra működik
+- mert az eredmény mindig torzított
+= NumPy-ban a np.linalg.lstsq ezt teszi.
+
+E: Mi a legkisebb négyzetes illesztés geometriai értelmezése?
++ az illesztett értékek vektora y merőleges vetülete az X oszlopai által kifeszített altérre; a maradék merőleges minden oszlopra
+- a maradékvektor párhuzamos X oszlopaival
+- az illesztett értékek a pontok átlaga
+- a regressziós egyenes minden ponton áthalad
+= A vetítést a H = X(XᵀX)⁻¹Xᵀ kalapmátrix végzi.
+
+S: Három pont: (1; 2), (2; 4), (3; 5). Mekkora a legkisebb négyzetes egyenes meredeksége?
+> 1,5 ± 0,001
+= x̄ = 2, ȳ = 11/3; S_xy = 3, S_xx = 2, θ̂₁ = S_xy/S_xx = 1,5.
+
+S: Ugyanennél az adatnál mekkora a tengelymetszet? (három tizedesre)
+> 0,667 ± 0,002
+= θ̂₀ = ȳ − θ̂₁x̄ = 3,667 − 3 = 0,667.
+
+@ sec-diagnosztika
+E: Mit mond ki a Gauss–Markov-tétel?
++ nulla várható értékű, korrelálatlan, azonos szórásnégyzetű hibák esetén a legkisebb négyzetes becslés a lineáris torzítatlan becslések közül a legkisebb varianciájú
+- a legkisebb négyzetes becslés mindig normális eloszlású
+- a hibák mindig normálisak
+- a regresszió mindig torzított
+= Normális hibáknál a θ̂ⱼ/SE(θ̂ⱼ) hányados t-eloszlású.
+
+S: R² = 0,8, N = 21 megfigyelés, n = 4 magyarázó változó. Mekkora a korrigált determinációs együttható?
+> 0,75 ± 0,001
+= R̄² = 1 − (1 − R²)(N − 1)/(N − n − 1) = 1 − 0,2·20/16 = 0,75.
+
+S: Egy változót a többire regresszálva R²ⱼ = 0,9 adódik. Mekkora a varianciainflációs tényezője?
+> 10 ± 0,01
+= VIF = 1/(1 − R²ⱼ) = 1/0,1 = 10: a 10 feletti érték erős kollinearitást jelez.
+
+P: Párosítsd a diagnosztikai jelet a problémával!
+~ görbült mintázat a maradékok és az illesztett értékek ábráján :: nemlinearitás
+~ tölcsér alakú maradékok :: nem állandó szórás
+~ nagy VIF-értékek :: multikollinearitás, instabil együtthatók
+~ nagy Cook-féle távolság :: nagy befolyású pont
+= A multikollinearitás az együtthatókat instabillá teszi, az előrejelzést nem feltétlenül rontja.
+
+@ sec-regularizacio
+E: Hogyan hat a ridge-regresszió a szinguláris felbontás főirányaira?
++ a j-edik komponenst σⱼ²/(σⱼ² + λ) tényezővel zsugorítja: a kis szóródású, zajérzékeny irányokat erősen, a nagyokat alig
+- minden irányt egyformán felére zsugorít
+- a nagy szóródású irányokat nullázza
+- nem hat a főirányokra
+= A λI hozzáadása XᵀX minden sajátértékét λ-val növeli, így mindig invertálható.
+
+S: Egy főirány szinguláris értékének négyzete σ² = 4, λ = 1. Mekkora a ridge zsugorítási tényezője ebben az irányban?
+> 0,8 ± 0,001
+= σ²/(σ² + λ) = 4/5 = 0,8.
+
+E: Miért tesz egyes együtthatókat pontosan nullává a lasszó, a ridge pedig nem?
++ mert a hibafüggvény szintvonalai a gyémánt alakú L₁-tartományt nagy valószínűséggel egy csúcsában érintik, ahol valamelyik koordináta nulla; a kör alakú L₂-tartományt általános pontban
+- mert a lasszó nem használ négyzetes hibát
+- mert a ridge nem regularizál
+- mert a lasszónak zárt alakú megoldása van
+= A lasszó így változókiválasztást is végez.
+
+E: Mi az elasztikus háló előnye erősen korrelált változóknál?
++ a korrelált változókat csoportosan tartja meg vagy hagyja el, míg a lasszó önkényesen egyet választ közülük
+- gyorsabb a lasszónál
+- nem igényel standardizálást
+- mindig kevesebb változót tart meg
+= Az L₁- és az L₂-büntetés kombinációja.
+
+E: Hogyan választjuk meg a regularizációs paramétert (λ)?
++ keresztvalidációval, a regularizációs út vizsgálatával kiegészítve
+- mindig λ = 1
+- a tanítóhiba minimalizálásával
+- a változók számával egyenlőre
+= A regularizációs úton látszik, melyik változó marad meg legtovább.
+
+@ sec-nemlinearis-regresszio
+P: Párosítsd a bázisfüggvény-típust a jellemzőjével!
+~ polinomok :: egyszerűek, de magas fokszámnál a tartomány szélein oszcillálnak
+~ B-spline-ok :: kis tartójúak, numerikusan stabilak, egy paraméter csak helyileg hat
+~ radiális bázisfüggvények :: középpontok körüli „dombok”, a középpontok gyakran k-átlaggal választhatók
+= A bázisfüggvényes modell a paramétereiben lineáris, ezért legkisebb négyzetekkel becsülhető.
+
+E: Mi a szürkedoboz-modellek (például a reaktor Arrhenius-kinetikája) előnye?
++ kevés, fizikai jelentésű paraméterük van, és a mért tartományon kívül megbízhatóbban extrapolálnak
+- mindig pontosabbak a mért tartományban
+- nem igényelnek paraméterbecslést
+- lineárisak a paramétereikben
+= A Pannon üzem lágy szenzorában két paraméterrel szinte azonos pontosságot ért el.
+
+E: Mit tesz a Levenberg–Marquardt-módszer a Gauss–Newton-módszerhez képest?
++ a JᵀJ + μI mátrixot használja, és μ-t adaptívan változtatja: kis μ-nél Gauss–Newton-, nagynál gradienslépést tesz
+- a Jacobi-mátrixot elhagyja
+- a paramétereket véletlenszerűen keresi
+- csak lineáris modellekre működik
+= Ez a scipy.optimize.curve_fit alapértelmezett eljárása.
+
+@ sec-regresszio-gyakorlat
+E: Hol jön elő a modellek közötti valódi különbség a lágy szenzor összehasonlításában?
++ a tanítóadatokban nem szereplő tartományban, ahol a fizikai alapú modell megbízhatóbban extrapolál
+- a mért tartományon belül
+- a tanítóhalmazon
+- sehol, mind egyformák
+= A mért, szűk tartományban az összefüggés közel lineáris, ezért mind az öt modell hasonlóan pontos.

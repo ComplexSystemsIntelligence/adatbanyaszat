@@ -1,0 +1,117 @@
+# 10. Neurális hálózatok és mélytanulás
+
+@ sec-neuron
+E: Melyik függvényt nem tudja megtanulni egyetlen perceptron?
++ a kizáró vagyot (XOR), mert csak lineáris döntési határt képes leírni
+- az ÉS függvényt
+- a VAGY függvényt
+- a tagadást
+= Ezt a korlátot Minsky és Papert (1969) elemezte; a többrétegű hálózatok oldották fel.
+
+I+: Ha a mesterséges neuron aktivációs függvénye a szigmoid, a neuron éppen a logisztikus regresszió.
+= Lépcsőfüggvénnyel a perceptront kapjuk.
+
+@ sec-mlp
+E: Miért lényeges a rejtett rétegek nemlineáris aktivációja?
++ mert lineáris aktivációkkal a rétegek egyetlen lineáris leképezéssé vonhatók össze, és a mély hálózat sem tudna többet a lineáris modellnél
+- mert gyorsítja a számítást
+- mert csökkenti a paraméterek számát
+- nem lényeges
+= A kimeneti függvény a feladathoz illik: identitás, szigmoid vagy softmax.
+
+E: Miért terjedt el a ReLU a rejtett rétegekben a szigmoid helyett?
++ mert a szigmoid deriváltja legfeljebb 0,25, ezért mély hálókban a gradiens elenyészik; a ReLU deriváltja a pozitív tartományban 1, és olcsón számolható
+- mert a ReLU korlátos
+- mert a ReLU mindenhol deriválható
+- mert a szigmoid nem nemlineáris
+= Ez az elenyésző gradiens problémája.
+
+S: Mekkora a szigmoid függvény deriváltjának maximuma?
+> 0,25 ± 0,001
+= σ′(z) = σ(z)(1 − σ(z)), amely z = 0-ban maximális: 0,5 · 0,5 = 0,25.
+
+E: Mit állít az univerzális approximációs tétel, és mit nem?
++ létezést: egyetlen elég széles rejtett réteggel bármely folytonos függvény közelíthető kompakt halmazon; nem állítja, hogy a neuronszám kicsi, hogy a tanítás megtalálja a súlyokat, sem az általánosítást
+- hogy minden hálózat jól általánosít
+- hogy a mély hálók mindig jobbak
+- hogy a gradienscsökkentés mindig globális optimumot talál
+= A mélyebb hálók gyakran hatékonyabban reprezentálják a hierarchikus összefüggéseket.
+
+@ sec-backprop
+E: Mi a hibavisszaterjesztés?
++ a láncszabály szisztematikus alkalmazása a számítási gráfon: előreterjesztés, majd a kimenettől visszafelé rétegenként a hibajelek és a gradiensek számítása
+- a súlyok véletlenszerű módosítása
+- a bemenetek visszafelé történő betáplálása
+- a veszteség véges differenciákkal való közelítése
+= A teljes gradiens költsége nagyságrendileg egyetlen előreterjesztésé.
+
+E: Miért előnyös a softmax kimenet és a kereszt-entrópia veszteség párosítása?
++ mert a kimeneti réteg előtti z szerinti gradiens egyszerűen ŷ − y, és nem telítődik
+- mert a veszteség így konvex a súlyokban
+- mert így nincs szükség hibavisszaterjesztésre
+- mert ez regressziós feladat
+= Ugyanez igaz a szigmoid–kereszt-entrópia párosra.
+
+@ sec-backprop
+P: Párosítsd az optimalizálási fogalmat a szerepével!
+~ mini-batch SGD :: olcsó, zajos gradiensbecslés, amely segít elkerülni a rossz stacionárius pontokat
+~ lendület (momentum) :: a gradiensek mozgóátlagával lép, csillapítja az oszcillációt
+~ Adam :: paraméterenként adaptív lépésköz a második momentum becslésével
+~ torzításkorrekció :: a nulláról induló mozgóátlagok kezdeti alulbecslését ellensúlyozza
+= A legfontosabb hiperparaméter a tanulási ráta.
+
+P: Párosítsd az inicializálást az aktivációs függvénnyel!
+~ Glorot-inicializálás :: tanh, egyenletes eloszlás ±√(6/(n_be + n_ki)) között
+~ He-inicializálás :: ReLU, √(2/n_be) szórással
+~ skálázott inicializálás célja :: a jelek és gradiensek nagysága rétegről rétegre se ne nőjön, se ne csökkenjen
+= A rossz inicializálás a tanítás elakadásához vezethet.
+
+T: Melyek a neurális hálózatok regularizációs eszközei?
++ súlycsökkentés (weight decay)
++ korai leállítás
++ kiejtés (dropout)
++ adatbővítés
+- a tanulási ráta növelése
+= A batch-normalizálás elsősorban a tanítást stabilizálja, enyhe regularizáló hatással.
+
+@ sec-melytanulas
+P: Párosítsd az architektúrát a szerkezeti feltevésével (induktív torzításával)!
+~ konvolúciós hálózat :: helyi kapcsolódás és súlymegosztás: eltolás-ekvivariancia
+~ rekurrens hálózat :: rejtett állapot, minden időlépésben azonos paraméterekkel
+~ autoenkóder :: rekonstrukció szűk keresztmetszeten át
+= A mélytanulás ígérete, hogy elegendő adat esetén a jellemzők is a tanulás eredményei.
+
+E: Mi a konvolúciós hálózatok két kulcsfeltevése?
++ helyi kapcsolódás (egy kimenet csak egy kis ablaktól függ) és súlymegosztás (ugyanaz a szűrő minden pozícióban)
+- teljes kapcsolódás és független súlyok
+- rejtett állapot és kapuk
+- szűk keresztmetszet és rekonstrukció
+= Az összevonó rétegek hatására a mélyebb rétegek egyre hosszabb időtávot „látnak”.
+
+E: Hogyan oldja meg az LSTM az egyszerű RNN gradiensproblémáját?
++ külön cellaállapottal és három kapuval; a cellaállapot additív frissítése miatt a gradiens sok időlépésen át visszaterjedhet
+- a rejtett állapot elhagyásával
+- konvolúcióval
+- a sorozat megfordításával
+= A felejtő, a bemeneti és a kimeneti kapu szabályozza az információáramlást.
+
+E: Mit tanul egy lineáris aktivációjú, négyzetes hibával tanított autoenkóder?
++ a főkomponens-elemzés első q főkomponense által kifeszített alteret
+- a k-átlag középpontjait
+- egy döntési fát
+- a bemenet Fourier-transzformáltját
+= Nemlineáris aktivációkkal a PCA nemlineáris általánosítása.
+
+E: Hogyan használható az autoenkóder anomália-észlelésre?
++ csak normál működésen tanítva a szokatlan mintákat rosszul rekonstruálja, így a rekonstrukciós hiba anomáliapontszám
+- az anomáliákat címkézni kell a tanításhoz
+- a kódréteg mérete jelzi az anomáliát
+- nem használható
+= A Pannon üzem felügyeletére is ezt alkalmazzuk.
+
+E: Mikor nem érdemes mély hálózatot használni?
++ közepes méretű táblázatos adatokon, ahol a gradiens-boosting és a véletlen erdő jellemzően legalább olyan pontos, gyorsabb és kevesebb hangolást igényel
+- képeken és hangon
+- nyers jelsorozatokon
+- szövegeken
+= A mélytanulás a strukturálatlan adatokon hozott áttörést.

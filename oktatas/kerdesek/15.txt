@@ -1,0 +1,120 @@
+# 15. Folyamatanalitika
+
+@ sec-ipari-adatok
+T: Mi különbözteti meg az ipari adatokat az üzleti adatoktól?
++ dinamika és autokorreláció
++ eltérő mintavételezés (percenkénti online, néhány óránkénti labor)
++ a visszacsatolt szabályozás elfedi a zavarokat
++ több működési állapot és lassú változások
+- a hibák bőséges, címkézett előfordulása
+= A hibák ritkák és sokfélék; a hibamentes üzem adatai dominálnak.
+
+E: Miért alig tér el a szabályozott változó egy szenzor-drift idején?
++ mert a szabályozó a hibás mérést követve a változót az alapjelen tartja; a zavar a beavatkozó jelben és más változókban jelenik meg
+- mert a drift nagyon kicsi
+- mert a szenzor nem kapcsolódik a szabályozóhoz
+- mert a historian tömöríti az adatokat
+= Ezért a változók közötti összefüggések sérülését kell figyelni.
+
+P: Párosítsd az ISA-95 szintet a rendszerével!
+~ folyamatirányítás :: DCS, PLC, SCADA
+~ gyártásirányítás :: MES, laborinformációs rendszer
+~ vállalatirányítás :: ERP
+= Az adatelemzés legfontosabb forrása a folyamat-historian.
+
+@ sec-lagy-szenzor
+E: Mi a lágy szenzor?
++ olyan modell, amely egy nehezen, ritkán vagy késleltetve mérhető változót (például laborértéket) a folyamatosan mért változókból becsül
+- egy olcsó fizikai érzékelő
+- a szenzorok kalibrálási eljárása
+- egy riasztási szabály
+= Kitölti a laborértékek közötti időszakokat, és ellenőrizheti a fizikai műszert.
+
+E: Miben különbözik a PLS-regresszió látens iránya a PCA főkomponensétől?
++ a PLS a kimenettel vett kovarianciát maximalizálja, a PCA a bemenetek varianciáját
+- a PLS nem kezel kollinearitást
+- a PLS csak egy látens változót használ
+- nincs különbség
+= A látens változók számát keresztvalidációval választjuk.
+
+E: Miért értékes diagnosztikai jel a lágy szenzor maradéka?
++ mert ha hirtelen megnő, az a modell érvényességének elvesztésére vagy mérési hibára utal; a Pannon üzemben a szenzor-drift idején minden modell hibája többszörösére nőtt
+- mert mindig nulla
+- mert a modell pontosságát növeli
+- nem értékes
+= A lágy szenzor karbantartása legalább annyira fontos, mint a kezdeti pontosság.
+
+T: Hogyan frissíthető egy lágy szenzor a folyamat lassú változásai mellett?
++ mozgó ablakkal
++ rekurzív becsléssel
++ torzításkorrekcióval az új laboreredményekhez igazítva
+- soha nem kell frissíteni
+= A lerakódás, a katalizátor-öregedés és az új alapanyag rontja a pontosságot.
+
+@ sec-allapotfuggo
+P: Párosítsd a több működési állapotú felügyelet stratégiáját a jellemzőjével!
+~ globális modell :: egyszerű, de az állapotok közötti különbséget is normálisnak tekinti
+~ állapotonkénti lokális modell :: elvben érzékenyebb, de minden állapothoz reprezentatív normál adat kell
+~ állapotonkénti központosítás :: közös modell az állapotok szerinti skálázás után
+~ adaptív modell :: rekurzív frissítéssel követi a lassú változásokat
+= Ha egy állapotot csak egy évszakban figyeltünk meg, a lokális modell a másikban téves riasztásokat ad.
+
+E: Miért adtak a termékenkénti PCA-modellek több téves riasztást a Pannon üzemben, mint a globális modell?
++ mert a termékek eltérő évszakokban futottak, így a lokális modellek tanítóadatai csak az év egy részének körülményeit fedték le, és határaik is bizonytalanabbak voltak
+- mert a termékek összefüggési szerkezete azonos
+- mert a globális modell túl érzékeny
+- mert a PCA nem alkalmas felügyeletre
+= Az állapotfüggő felügyelet csak akkor javít, ha az állapotok szerkezete valóban eltér, és mindegyikről elegendő adat van.
+
+@ sec-hibadiagnozis
+P: Párosítsd a hibadiagnózis módszercsaládját a példájával!
+~ kvantitatív modellalapú :: a nyomásmaradék mint analitikus redundancia
+~ kvalitatív modellalapú :: ok-okozati gráfok, hibafák, szakértői rendszerek
+~ folyamattörténeti (adatvezérelt) :: felügyelt osztályozó és hozzájárulási ábra
+= Venkatasubramanian és társai (2003) osztályozása.
+
+E: Mi az anomália-észlelés és a hibadiagnózis különbsége?
++ az anomália-észlelés azt mondja meg, hogy baj van; a hibadiagnózis azt, mi a baj és hol
+- a kettő ugyanaz
+- a hibadiagnózis gyorsabb
+- az anomália-észlelés mindig felügyelt
+= A diagnózis több információforrás (riasztások, naplók, karbantartási előzmények) összevetése.
+
+@ sec-riasztaskezeles
+T: Hogyan támogatja az adatbányászat a riasztáskezelést?
++ gyakori sorozatminták és asszociációs szabályok tárják fel a redundáns riasztásokat
++ egyszerű statisztikák azonosítják a fecsegő (chattering) riasztásokat
++ az adatalapú felügyelet összevethető a határérték-alapú riasztásokkal
+- a riasztások számának korlátlan növelésével
+= Az ANSI/ISA-18.2 és az EEMUA 191 a riasztási rendszer teljes életciklusát szabályozza.
+
+E: Mi a Pannon üzem riasztási rendszerének tanulsága a szenzor-drift esetén?
++ a hibás hőmérséklet-mérés a határértékek szempontjából normálisnak látszik; az adatalapú felügyelet a sérült összefüggések alapján mégis észlelte
+- a határérték-alapú riasztások azonnal jelezték a driftet
+- egyik rendszer sem észlelte
+- a riasztások túl gyakoriak voltak
+= A két rendszer kiegészíti egymást.
+
+@ sec-prediktiv-karbantartas
+P: Párosítsd a karbantartási stratégiát a leírásával!
+~ reaktív :: a meghibásodás utáni javítás
+~ megelőző :: rögzített időközönkénti beavatkozás
+~ állapotalapú :: beavatkozás, ha az állapotindikátor eléri a küszöböt
+~ prediktív :: beavatkozás az indikátor előrejelzése és a hátralévő hasznos élettartam alapján
+= A hátralévő élettartam becslése mindig bizonytalan, ezért valószínűségi intervallum is kell.
+
+E: Hogyan készült a hűtőköpeny lerakódásának állapotindikátora?
++ a hűtési igény relatív többlete a tiszta állapotra jellemző igényhez képest; a modellt csak a tisztítások utáni első hét nap adatain tanítottuk
+- a hűtővíz hőmérsékletéből közvetlenül
+- a riasztások számából
+- a labor koncentrációméréséből
+= Az indikátor tisztítás után nulla közelébe esik, majd egyre gyorsulva nő.
+
+@ sec-uzemeltetes
+T: Melyek az adatalapú modellek ipari üzemeltetésének legfontosabb kérdései?
++ adatminőség és -elérés valós időben
++ a modell érvényességének felügyelete, a koncepciósodródás észlelése és a szabályozott újratanítás
++ az ember szerepe: a kezelőnek értenie kell a riasztást, a döntés felelőssége az övé
++ biztonsági és szabályozási követelmények (funkcionális biztonság, MI-rendelet)
+- a modell kódjának minél gyorsabb cseréje ellenőrzés nélkül
+= A gépi tanulási rendszerek „rejtett technikai adóssága” sokszor nagyobb, mint maga a modell.

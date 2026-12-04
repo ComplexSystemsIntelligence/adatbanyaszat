@@ -1,0 +1,117 @@
+# 1. Adatból tudás: az adatbányászat folyamata
+
+@ sec-miert
+T: Mely területek határán fejlődött ki az adatbányászat?
++ statisztika
++ gépi tanulás
++ adatbázis-kezelés
++ vizualizáció
+- könyvelés
+= Mindegyiktől örökölt valamit: a bizonytalanság kezelését, az automatikus modellépítést, a nagy adatmennyiségek elérését és az érthető megjelenítést.
+
+@ sec-alapfogalmak
+P: Párosítsd a fogalmat a PannonShop-beli példájával!
+~ adat :: a 240679-es számlán 2 db kávébab szerepel 7990 Ft-os egységáron
+~ információ :: decemberben a kávébab forgalma az éves átlag többszöröse
+~ tudás :: aki kávéfőző gépet vesz, nagy valószínűséggel kávébabot is vásárol, ezért érdemes ajánlani
+= Az adatbányászat a középső és a felső szint közötti átmenetet támogatja.
+
+T: Fayyad és társai (1996) szerint milyen mintázatokat azonosít a tudásfeltárás?
++ érvényes
++ újszerű
++ potenciálisan hasznos
++ végső soron érthető
+- a lehető legbonyolultabb
+= Az, hogy a karácsonyi díszek decemberben fogynak, nem újszerű, tehát nem felfedezés.
+
+E: Mi a tanulás célja az empirikus kockázat minimalizálásán túl?
++ az általánosítás: a modell új, a tanítás során nem látott adatokon is jól teljesítsen
+- a tanítóadatokon nulla hiba elérése
+- a lehető legtöbb paraméter használata
+- a veszteségfüggvény maximalizálása
+= A tanítóadatokon elért kis hiba még nem garancia a jó működésre.
+
+P: Párosítsd a fogalmat a jelentésével az adatmátrixban!
+~ az X adatmátrix k-adik sora :: a k-adik objektum (rekord, megfigyelés)
+~ az X adatmátrix j-edik oszlopa :: a j-edik jellemző összes mért értéke
+~ y_k :: a k-adik objektum célváltozója (címkéje)
+= Ez a konvenció egyezik a pandas és a scikit-learn szokásával.
+
+@ sec-feladattipusok
+P: Melyik feladattípusba tartozik a kérdés?
+~ Melyik vevő nyitja meg valószínűleg a hírlevelet? :: osztályozás
+~ Mennyi villamos energiát fogyaszt az üzem jövő héten? :: idősor-előrejelzés (regresszió)
+~ Vannak-e termékek, amelyeket rendszerint együtt vásárolnak? :: asszociációs szabályok
+~ Szokatlan-e a reaktor mostani viselkedése? :: anomália-észlelés
+= A feladattípus felismerése az elemzés első és talán legfontosabb lépése.
+
+E: Mi a különbség a felügyelt és a felügyelet nélküli tanulás között?
++ a felügyelt tanulásban ismert a célváltozó, a felügyelet nélküliben az adatok belső szerkezetét keressük
+- a felügyelt tanuláshoz ember felügyeli a számítógépet
+- a felügyelet nélküli tanulás mindig pontosabb
+- a felügyelt tanulás csak képekre alkalmazható
+= Felügyelet nélküli feladat a csoportosítás, az asszociáció, a dimenziócsökkentés és az anomália-észlelés.
+
+I+: A felügyelet nélküli eredmények értékelése nehezebb, mert nincs „helyes válasz”, amellyel összevethetnénk őket.
+= Ezért itt különösen fontos a szakterületi értelmezés.
+
+@ sec-folyamat-modellek
+E: Mi a CRISP-DM hat fázisának helyes sorrendje?
++ üzleti cél megértése → adatok megismerése → adatelőkészítés → modellezés → kiértékelés → bevezetés
+- adatelőkészítés → modellezés → üzleti cél megértése → bevezetés → kiértékelés → adatok megismerése
+- modellezés → kiértékelés → bevezetés → üzleti cél megértése → adatok megismerése → adatelőkészítés
+- adatok megismerése → modellezés → adatelőkészítés → kiértékelés → üzleti cél megértése → bevezetés
+= A fázisok sorrendje nem merev; gyakoriak a visszalépések.
+
+E: Melyik CRISP-DM-fázisban dől el, hogy a modell megfelel-e az üzleti céloknak?
++ a kiértékelésben
+- a modellezésben
+- az adatelőkészítésben
+- a bevezetésben
+= A statisztikai pontosság szükséges, de nem elégséges feltétel.
+
+E: Mivel egészíti ki a CRISP-ML(Q) a CRISP-DM-et?
++ minden fázishoz minőségbiztosítási lépéseket rendel, és külön fázisként kezeli a bevezetett modell monitorozását és karbantartását
+- egy hetedik, adatgyűjtési fázissal
+- a modellezés fázisának elhagyásával
+- a GDPR-megfelelés automatizálásával
+= Studer és társai (2021) javasolták.
+
+P: Párosítsd a sodródás típusát a meghatározásával!
+~ adatsodródás :: a bemeneti adatok eloszlása megváltozik
+~ koncepciósodródás :: a bemenet és a célváltozó közötti kapcsolat változik meg
+~ újratanítás :: a sodródás elleni védekezés a folyamatos mérés mellett
+= Egy éles üzemben futó modell teljesítménye idővel romolhat.
+
+@ sec-felelos
+E: Mi a különbség az álnevesítés és az anonimizálás között?
++ álnevesítésnél a kapcsolat egy külön tárolt kulccsal visszaállítható, ezért az adat személyes adat marad; anonimizálás után a személy semmilyen észszerű eszközzel nem azonosítható
+- a kettő ugyanaz
+- az álnevesített adat nem személyes adat
+- az anonimizált adat személyes adat marad
+= A kvázi-azonosítók (irányítószám, születési dátum, nem) kombinációja is egyedivé tehet egy rekordot.
+
+E: Mit követel meg a k-anonimitás?
++ minden rekordnak legalább k − 1 másik rekorddal meg kell egyeznie a kvázi-azonosítókban
+- legalább k rekordot törölni kell
+- az adatokat k-szor kell titkosítani
+- minden rekordban k jellemzőt el kell rejteni
+= Sweeney (2002) vezette be.
+
+T: Melyek a GDPR 5. cikkének az adatbányászatban különösen fontos alapelvei?
++ célhoz kötöttség
++ adattakarékosság
++ elszámoltathatóság
+- a lehető legtöbb adat gyűjtése
+= A 22. cikk a kizárólag automatizált, joghatással járó döntéseket szabályozza.
+
+E: Mitől függ, hogy egy osztályozó algoritmus az MI-rendelet szerint magas kockázatú-e?
++ az alkalmazási területtől: ugyanaz az algoritmus termékajánlásnál ártalmatlan, munkavállalók kiválasztásánál magas kockázatú lehet
+- az algoritmus típusától
+- a paraméterek számától
+- a programozási nyelvtől
+= Ezért a CRISP-DM első fázisában érdemes rögzíteni a tervezett alkalmazás jogi besorolását.
+
+@ sec-futoesetek
+I+: A könyv mindkét futó esete (PannonShop, Pannon üzem) szintetikus: az adatokat szimulátor állítja elő, így a háttérben működő „igazság” ismert.
+= Ezért nincs bennük valódi személyes adat, és a módszerek eredménye pontosan ellenőrizhető.

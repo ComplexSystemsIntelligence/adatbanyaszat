@@ -23,6 +23,7 @@ alkalmazások és Google Colab-jegyzetfüzetek egészítik ki.
 | Archivált kiadások (Zenodo) | [doi:10.5281/zenodo.24413676](https://doi.org/10.5281/zenodo.24413676) |
 | Gyakorló alkalmazások (14) | [apps/](apps/README.md) – böngészőben, telepítés nélkül |
 | Colab-jegyzetfüzetek (15) | [notebooks/](notebooks/README.md) – fejezetenként egy, egy kattintással futtatható |
+| Órai anyagok: diasorok (15) és önellenőrző tesztek | <https://complexsystemsintelligence.github.io/adatbanyaszat/oktatas/> – leírás: [oktatas/](oktatas/README.md) |
 
 ## Kinek szól a könyv?
 

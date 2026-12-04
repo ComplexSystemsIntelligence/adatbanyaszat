@@ -1,0 +1,102 @@
+# 2. Adattárházak és OLAP
+
+@ sec-oltp-olap
+P: Párosítsd a szempontot az operatív (OLTP) vagy analitikus (OLAP) rendszer jellemzőjével!
+~ OLTP séma :: normalizált
+~ OLAP séma :: dimenzionális (csillag)
+~ OLTP művelet :: sok rövid olvasás és írás
+~ OLAP művelet :: kevés, sok rekordot olvasó lekérdezés
+= Az elemző az operatív adatbázison lassítaná az ügyfélkiszolgálást, és a múltat sem látná.
+
+@ sec-adattarhaz-fogalma
+T: Melyik négy tulajdonsággal jellemzi Inmon az adattárházat?
++ tárgyorientált
++ integrált
++ időfüggő
++ nem illékony
+- normalizált tranzakciós
+= A betöltött adatokat nem módosítjuk, csak újabbakkal bővítjük.
+
+P: Párosítsd az adattárház-építési megközelítést a jellemzőjével!
+~ Inmon (top-down) :: először normalizált vállalati adattárház, az adatpiacok ebből származnak
+~ Kimball (bottom-up) :: dimenzionális adatpiacok egymás után, megfeleltetett dimenziókkal
+~ ELT :: a nyers adat változatlanul a központi tárolóba kerül, az átalakítás ott történik
+= A gyakorlatban gyakran a kettő keveréke valósul meg.
+
+P: Párosítsd a lassan változó dimenzió (SCD) típusát a kezelésével!
+~ 1. típus :: felülírás, a korábbi állapot elvész
+~ 2. típus :: új sor új helyettesítő kulccsal és érvényességi időszakkal
+~ 3. típus :: a korábbi értéket egy külön oszlop őrzi meg
+= Adatbányászati szempontból a 2. típus a legfontosabb: így minden tény a saját korában érvényes jellemzőkkel szerepel.
+
+E: Mi történhet, ha a modell tanításakor a lassan változó dimenziókat 1. típusként (felülírással) kezeljük?
++ a jövőbeli információ „beszivárog” a tanítóadatokba, mert a múltbeli tények a később érvényes jellemzőkkel szerepelnek
+- a modell gyorsabb lesz
+- semmi
+- a dimenziótáblák mérete megduplázódik
+= A beszivárgás túl optimista kiértékeléshez vezet.
+
+@ sec-dimenzionalis
+E: Mi a dimenzionális tervezés első és legfontosabb döntése?
++ a ténytábla szemcsézettségének meghatározása: mit képvisel egy sora
+- a dimenziótáblák színkódolása
+- az adatbázis-kezelő kiválasztása
+- a mértékek elnevezése
+= Ökölszabály: a lehető legfinomabb, még értelmes szemcsézettséget tároljuk, mert összesíteni mindig lehet, részletezni utólag nem.
+
+P: Párosítsd a mértéket az összesíthetőségével!
+~ árbevétel :: additív: minden dimenzió mentén összeadható
+~ készletszint :: félig additív: régiók mentén igen, időben nem
+~ átlagár :: nem additív: a számlálóból és a nevezőből kell újraszámolni
+= Arányokat és átlagokat mindig a számlálójuk és nevezőjük külön összesítésével kell újraszámolni.
+
+S: Az egyik régióban 100 tétel átlagára 2000 Ft, a másikban 10 tételé 8000 Ft. Mekkora a két régió együttes átlagára forintban? (egészre)
+> 2545 ± 1 Ft
+= (100·2000 + 10·8000)/110 ≈ 2545 Ft, nem (2000 + 8000)/2 = 5000 Ft.
+
+P: Párosítsd a sématípust a jellemzőjével!
+~ csillagséma :: a ténytábla közvetlenül kapcsolódik a nem normalizált dimenziótáblákhoz
+~ hópehelyséma :: a dimenziókat normalizáljuk, több összekapcsolás kell
+~ galaxisséma :: több ténytábla közös dimenziókon osztozik
+= Az elemzési célú rendszerekben a csillagséma a leggyakoribb.
+
+@ sec-olap
+P: Párosítsd az OLAP-műveletet a leírásával!
+~ szeletelés (slice) :: egy dimenzió értékét rögzítjük
+~ kockázás (dice) :: több dimenzió mentén egyszerre választunk részhalmazt
+~ összesítés (roll-up) :: a hierarchiában feljebb lépünk (nap → hónap → negyedév)
+~ lefúrás (drill-down) :: a részletesebb szint felé lépünk
+= A forgatás (pivot) a dimenziók megjelenítési sorrendjét cseréli.
+
+S: Hány kuboid tartozik egy négydimenziós adatkockához, ha minden dimenziónak négy hierarchiaszintje van?
+> 625 ± 0
+= T = ∏(Lᵢ + 1) = 5⁴ = 625; a „+1” a dimenzió teljes összegzésének felel meg.
+
+S: Hány kuboid van hierarchiák nélkül egy háromdimenziós adatkockában?
+> 8 ± 0
+= 2^d = 2³ = 8, az alapkuboidtól a csúcskuboidig.
+
+E: Miért alkalmaznak részleges materializációt?
++ mert a kuboidok száma gyorsan nő, ezért csak a leggyakrabban használt vagy a legtöbb másikat kiszolgáló kuboidokat számolják ki előre
+- mert az SQL nem tud összesíteni
+- mert a teljes materializáció pontatlan
+- mert az adatkocka csak három dimenziós lehet
+= A klasszikus mohó algoritmust Harinarayan és társai (1996) dolgozták ki.
+
+@ sec-modern-dw
+E: Miért előnyös az oszlopos tárolás analitikus lekérdezéseknél?
++ mert a lekérdezésnek csak a szükséges oszlopokat kell beolvasnia, és az azonos típusú, ismétlődő értékek jól tömöríthetők
+- mert a teljes rekord egyben olvasható
+- mert gyorsabb az egyedi rekordok írása
+- mert nem igényel sémát
+= Az Apache Parquet is oszlopos fájlformátum.
+
+E: Mit próbál egyesíteni a lakehouse-architektúra?
++ az adattó olcsó, nyílt formátumú tárolását az adattárházak szolgáltatásaival (tranzakciókezelés, séma-érvényesítés, verziókövetés, gyors SQL)
+- a soros és az oszlopos tárolást
+- az OLTP és az ETL folyamatot
+- a csillag- és a hópehelysémát
+= A lakehouse „arany” rétegében is tény- és dimenziótáblák szolgálják ki az elemzőket.
+
+I-: Az adattó mindig jól rendezett, mert az adatokat előzetes sémával tárolja.
+= Az adattó nyers formában, előzetes séma nélkül tárol; minőségbiztosítás és metaadat-kezelés nélkül könnyen „adatmocsárrá” válik.

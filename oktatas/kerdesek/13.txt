@@ -1,0 +1,120 @@
+# 13. Szövegbányászat
+
+@ sec-szoveg-adat
+P: Párosítsd az előfeldolgozási lépést a leírásával!
+~ tokenizálás :: a szöveg mondatokra és szavakra bontása
+~ szótövezés :: szabályokkal levágja a toldalékokat (például Porter-algoritmus)
+~ lemmatizálás :: morfológiai elemzéssel a szótári alakot állítja elő
+~ stopszavak szűrése :: a tartalmilag üres, nagyon gyakori szavak elhagyása
+= Hangulatelemzésben a „nem” tagadószó nem stopszó, hanem kulcsfontosságú.
+
+E: Miért hasznosak a karakter-n-gramok magyar szövegeken?
++ mert az agglutináló nyelv sok szóalakja közös tövű részletekben osztozik, és az elírások, ékezethiányok sem okoznak teljes egyezéshiányt
+- mert kevesebb jellemzőt adnak
+- mert a magyarban nincsenek szavak
+- mert a szórendet megőrzik
+= A magyar nyelvre a HuSpaCy ad korszerű lemmatizáló eszközláncot.
+
+E: Mit mond ki a Zipf-törvény?
++ az r-edik leggyakoribb szó gyakorisága közelítőleg 1/r-rel arányos
+- minden szó egyformán gyakori
+- a szavak gyakorisága normális eloszlású
+- a ritka szavak a leggyakoribbak
+= Ez a szöveges adatok ritka (sparse) szerkezetének oka.
+
+@ sec-vektorter
+S: Öt dokumentumból háromban szerepel a „kávé” szó. Mekkora az idf értéke természetes logaritmussal? (két tizedesre)
+> 0,51 ± 0,01
+= idf = ln(N/df) = ln(5/3) ≈ 0,51; ha az első dokumentumban kétszer szerepel, súlya ≈ 1,02.
+
+E: Mekkora annak a szónak a TF-IDF súlya, amely a korpusz minden dokumentumában előfordul?
++ nulla, mert idf = ln(N/N) = 0
+- a legnagyobb
+- egy
+- a gyakoriságával egyenlő
+= A csak egy-két dokumentumban előforduló szavak súlya nagy.
+
+S: Két dokumentum vektora (1, 0, 1) és (1, 1, 0). Mekkora a koszinusz-hasonlóságuk?
+> 0,5 ± 0,001
+= cos = 1/(√2·√2) = 0,5.
+
+I+: Egységnyi hosszra normált vektoroknál az euklideszi távolság négyzete 2(1 − cos).
+= Ezért normált TF-IDF vektorokon a k-közép és más euklideszi módszerek is alkalmazhatók.
+
+E: Miért független a koszinusz-hasonlóság a dokumentumok hosszától?
++ mert a vektorok irányát hasonlítja össze: egy kétszer olyan hosszú, azonos arányú dokumentum vektora azonos irányú
+- mert a dokumentumokat azonos hosszúra vágjuk
+- mert csak a szavak számát nézi
+- nem független
+= Nemnegatív súlyoknál 0 és 1 közé esik.
+
+@ sec-szovegosztalyozas
+E: Miért teljesítenek jól a lineáris modellek a TF-IDF jellemzőkön?
++ mert a vektorok nagy dimenziósak és ritkák, a dokumentumok száma ehhez képest kicsi; ilyenkor a lineáris modellek pontosak és gyorsan taníthatók
+- mert a szöveg mindig lineárisan elválasztható
+- mert a mély hálók nem kezelik a szöveget
+- mert nem igényelnek tanítást
+= Az együtthatóik megmutatják, mely szavak szólnak egy osztály mellett vagy ellen.
+
+E: Mit modellez a multinomiális naiv Bayes egy dokumentumban?
++ a szavak független húzásainak sorozatát, osztályonkénti, Laplace-simított szóvalószínűségekkel
+- a szavak sorrendjét
+- a dokumentum hosszát
+- a mondatok közötti kapcsolatokat
+= A logisztikus regresszió és a lineáris SVM rendszerint pontosabb nála.
+
+@ sec-temamodellek
+P: Párosítsd a témamodellt a jellemzőjével!
+~ LSA :: a TF-IDF mátrix csonkolt SVD-je; negatív súlyok miatt nehezen értelmezhető
+~ NMF :: nemnegatív faktorizáció; a dokumentumok a témák additív keverékei, a témák közvetlenül értelmezhetők
+~ LDA :: generatív valószínűségi modell: dokumentumonként témaeloszlás, témánként szóeloszlás
+= A témák számát mindhárom módszernél nekünk kell megadnunk.
+
+E: Miben különböznek a témamodellek a szövegklaszterezéstől?
++ minden dokumentumot több téma keverékeként írnak le, míg a klaszterezés egyetlen csoportba sorol
+- csak rövid szövegekre alkalmazhatók
+- címkézett adatot igényelnek
+- nem használnak szógyakoriságot
+= Egy vélemény a termékről és a szállításról is szólhat.
+
+@ sec-beagyazas
+E: Mit mond ki a disztribúciós hipotézis?
++ a hasonló jelentésű szavak hasonló környezetben fordulnak elő
+- a gyakori szavak fontosabbak
+- minden szó egyformán távol van egymástól
+- a szavak jelentése a hosszukból következik
+= Erre épülnek a szóbeágyazások.
+
+S: Egy szó és egy környezet együttes valószínűsége 0,02, egyedi valószínűségük 0,1 és 0,1. Mekkora a PPMI? (három tizedesre)
+> 0,693 ± 0,002
+= PPMI = max(0, ln(0,02/(0,1·0,1))) = ln 2 ≈ 0,693.
+
+E: Miért kerülhet a „drága” szó beágyazásban közel az „olcsó” szóhoz?
++ mert az ellentétes jelentésű szavak hasonló környezetben fordulnak elő; a disztribúciós hasonlóság nem azonos a szinonímiával
+- mert a beágyazás hibás
+- mert mindkettő melléknév
+- mert azonos a hosszuk
+= A word2vec negatív mintavétellel lényegében egy eltolt PMI-mátrix implicit faktorizációja.
+
+@ sec-kinyeres
+E: Mi a kivonatoló összefoglalás (például TextRank) megbízhatósági előnye?
++ mindig a forrás mondatait adja vissza, ezért nem „talál ki” új állításokat
+- rövidebb, mint az eredeti
+- nem igényel előfeldolgozást
+- mindig a legelső mondatot választja
+= Egy mondat annál fontosabb, minél több más fontos mondathoz hasonlít.
+
+@ sec-szoveg-gyakorlat
+E: Milyen rejtett problémát mutattak meg a hangulatosztályozó együtthatói?
++ a semleges osztály mellett terméknevek is nagy súlyt kaptak: a modell részben a termékre, nem a hangulatra tanult rá
+- a modell minden szót egyformán súlyozott
+- a negatív osztály üres volt
+- a modell túl kevés szót használt
+= A terméknevek kiszűrése vagy közös jelölővel helyettesítése indokolt lehet.
+
+E: Miért a semleges osztály a legnehezebb a hangulatosztályozásban?
++ mert a háromcsillagos vélemények vegyes tartalmúak, és a csillagszám maga is zajos címke
+- mert a semleges vélemények a leghosszabbak
+- mert nincs semleges vélemény
+- mert a modell nem ismeri a semleges szavakat
+= A makró-F1 az osztályonkénti F1 értékek átlaga.

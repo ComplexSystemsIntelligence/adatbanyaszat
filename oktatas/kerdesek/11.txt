@@ -1,0 +1,120 @@
+# 11. Anomáliák felismerése
+
+@ sec-anomalia-fogalom
+P: Párosítsd az anomália típusát a példájával!
+~ pontszerű :: egyetlen, a többitől eltérő megfigyelés
+~ kontextuális :: 25 °C-os hűtővíz télen (nyáron normális volna)
+~ kollektív :: egy szenzor „befagyott”, hosszú ideig állandó jele
+= Chandola és társai (2009) osztályozása.
+
+E: Melyik a tipikus ipari helyzet a címkék szempontjából?
++ félig felügyelt: csak a normál működésre vannak megbízható példák, és az ettől való eltérést keressük
+- felügyelt: minden hibatípusra sok címkézett példa van
+- felügyelet nélküli: semmilyen adat nincs a normál működésről
+- egyik sem
+= A hibamentes üzem adatai bőven rendelkezésre állnak, a hibákéi ritkák.
+
+@ sec-anomalia-statisztikai
+E: Mi a maszkolás?
++ néhány nagy kiugró érték megnöveli a szórást, és így elrejti saját magát a z-pontszám elől
+- az anomáliák szándékos elrejtése
+- a hiányzó értékek pótlása
+- a változók standardizálása
+= Ezért robusztus (medián és MAD alapú) változatot érdemes használni.
+
+S: Két független változó szórásnégyzete 4 és 1, egy pont eltérése az átlagtól (2; 1). Mekkora a négyzetes Mahalanobis-távolsága?
+> 2 ± 0,001
+= d²_M = 2²/4 + 1²/1 = 2; a távolságot minden irányban az ottani szórással skálázzuk.
+
+E: Miért észleli a Mahalanobis-távolság azt a pontot, amely mindkét koordinátája szerint a szokásos tartományban van, de ellentmond a változók erős korrelációjának?
++ mert a főkomponensek irányában mér, és a kis varianciájú irányokban már kis eltérés is nagy távolságot ad
+- mert minden koordinátát külön vizsgál
+- mert az átlagtól mért euklideszi távolságot számolja
+- nem észleli
+= Normális eloszlásnál d²_M χ²_n eloszlású; robusztus becsléshez az MCD-becslő ajánlott.
+
+@ sec-spc
+P: Párosítsd az ellenőrzőkártyát az erősségével!
+~ Shewhart-kártya :: nagy, hirtelen eltolódásokat gyorsan észlel
+~ EWMA-kártya :: kis, tartós eltolódások, exponenciálisan súlyozott mozgóátlaggal
+~ CUSUM-kártya :: kis, tartós eltolódások, a célértéktől vett eltérések kumulált összegével
+= Mindhárom független megfigyeléseket feltételez.
+
+S: CUSUM-kártya: μ₀ = 0, k = 0,5 (szórásegységben), S₀⁺ = 0. Három egymást követő megfigyelés: 1, 1, 1. Mekkora S₃⁺?
+> 1,5 ± 0,001
+= Sₜ⁺ = max(0, Sₜ₋₁⁺ + xₜ − μ₀ − k): 0,5 → 1,0 → 1,5; riaszt, ha meghaladja a h = 4–5 döntési határt.
+
+E: Miért ad az EWMA és a CUSUM sok téves riasztást az elméleti határokkal órás folyamatadatokon?
++ mert a pozitívan autokorrelált zaj hosszú, egy irányba tartó kilengései eltolódásnak látszanak
+- mert túl kevés az adat
+- mert a folyamat nem stacionárius
+- mert a határok túl szélesek
+= Megoldás: idősormodell maradékára alkalmazni a kártyát, vagy empirikus határokat használni.
+
+S: Húsz független, egyenként 0,0027 téves riasztási valószínűségű Shewhart-kártya közül legalább egy téves riasztásának valószínűsége? (három tizedesre)
+> 0,053 ± 0,002
+= 1 − (1 − 0,0027)²⁰ ≈ 0,053: ezért kell többváltozós felügyelet.
+
+P: Párosítsd a PCA-alapú felügyelet statisztikáját azzal, amit jelez!
+~ T² :: a folyamat a szokásos összefüggések mentén szokatlanul messzire kerül (például nagy terhelés)
+~ Q (SPE) :: a változók közötti összefüggések sérülnek (például szenzorhiba, új zavar)
+~ hozzájárulási ábra :: mely változók sértik leginkább a megszokott összefüggéseket
+= A hozzájárulás nem diagnózis: a hiba gyakran következményként eltérő változókban „látszik”.
+
+E: Miért érdemes a PCA-modellteret és a maradékteret elkülöníteni a Hotelling-féle T²-vel szemben?
++ mert erősen korrelált változóknál a kovarianciamátrix rosszul kondicionált, és a T² a kis sajátértékű irányok zajára is érzékeny
+- mert a PCA gyorsabb
+- mert a T² nem számolható
+- mert a maradéktér mindig üres
+= A modelltér a normál működés szisztematikus változásait írja le.
+
+@ sec-lof
+E: Miért jobb a lokális kiugrási tényező (LOF) a k-adik szomszéd távolságánál eltérő sűrűségű csoportok esetén?
++ mert a pont lokális sűrűségét a szomszédaiéhoz viszonyítja, így a ritka csoport normál pontjait nem jelöli, a sűrű csoport mellett szokatlanul távoli pontot viszont igen
+- mert gyorsabb
+- mert nem igényel szomszédkeresést
+- mert globális mércét használ
+= A LOF 1 körüli értéke normál, jóval 1 feletti értéke anomália.
+
+@ sec-iforest
+E: Mire épül az izolációs erdő?
++ arra, hogy az anomáliák véletlen vágásokkal kevés lépésben elszigetelhetők, a sűrű tartományok pontjai sok vágást igényelnek
+- a sűrűség becslésére
+- a Mahalanobis-távolságra
+- a rekonstrukciós hibára
+= A rövid átlagos úthossz anomáliát jelez.
+
+S: Ha egy pont átlagos úthossza az izolációs erdőben éppen c(ψ), a normalizáló átlagos úthossz, mekkora az anomáliapontszáma?
+> 0,5 ± 0,001
+= s = 2^(−E[h]/c(ψ)) = 2⁻¹ = 0,5; az 1-hez közeli pontszám anomáliát jelez.
+
+E: Mi az izolációs erdő gyengesége?
++ a tengelyekkel párhuzamos vágások miatt a változók közötti korrelációs szerkezet megsérülését kevésbé érzékeli
+- nagy adathalmazokon lassú
+- sok hangolást igényel
+- nem skálázódik nagy dimenzióra
+= Összehasonlító vizsgálatokban rendszerint az élmezőnyben van.
+
+@ sec-ocsvm
+E: Mit jelent az egyosztályos SVM ν paramétere?
++ felső korlát a tanítóadatok kiugrónak minősített hányadára és alsó korlát a támaszvektorok hányadára
+- a kernel szélessége
+- a tanulási ráta
+- a csoportok száma
+= Radiális kernellel a határ a normál adatok köré simuló, tetszőleges alakú tartomány.
+
+@ sec-anomalia-ertekeles
+E: Miért félrevezető az ROC-AUC, ha a megfigyelések 0,1%-a anomália?
++ mert a negatívok óriási száma miatt kis téves pozitív arány is sok téves riasztást jelent; az átlagos pontosság informatívabb
+- mert az AUC ilyenkor mindig 0,5
+- mert az anomáliákat nem lehet rangsorolni
+- nem félrevezető
+= A küszöb végső választása üzemeltetési döntés: hány riasztást tud a csapat kivizsgálni.
+
+T: Milyen mértékekkel érdemes anomália-észlelőket értékelni?
++ átlagos pontosság
++ találati arány a lista elején
++ téves riasztási arány
++ észlelési késés
+- a tanítóhalmaz helyes aránya
+= Folyamatfelügyeletnél az észlelési késés különösen fontos.

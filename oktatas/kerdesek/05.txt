@@ -1,0 +1,134 @@
+# 5. Csoportosítás
+
+@ sec-csoport-fogalma
+P: Párosítsd a csoportosítás eredményének formáját a leírásával!
+~ kemény :: minden objektum pontosan egy csoportba tartozik
+~ fuzzy :: minden objektum minden csoporthoz 0 és 1 közötti tagsági értékkel tartozik
+~ valószínűségi :: csoporttagsági valószínűségeket ad
+~ hierarchikus :: egymásba ágyazott csoportok fáját állítja elő
+= A „hasonlóság” és a „csoport” jelentése a feladattól függ.
+
+@ sec-tavolsagok
+S: Mekkora a (0, 0) és a (3, 4) pont euklideszi távolsága?
+> 5 ± 0
+= d₂ = √(3² + 4²) = 5; a Manhattan-távolság 7, a Csebisev-távolság 4.
+
+P: Párosítsd a Minkowski-távolság paraméterét a nevével!
+~ p = 1 :: városi (Manhattan) távolság
+~ p = 2 :: euklideszi távolság
+~ p → ∞ :: Csebisev-távolság
+= A Minkowski-távolságok érzékenyek a skálára, ezért előtte standardizálni kell.
+
+E: Mit vesz figyelembe a Mahalanobis-távolság az euklideszivel szemben?
++ a változók szórását és egymással való korrelációját a kovarianciamátrix inverzén keresztül
+- csak a változók átlagát
+- a pontok sorrendjét
+- a hiányzó értékeket
+= Az elnyújtott, korrelált csoportokat „gömbbé” alakítja; egységmátrixnál az euklideszit adja.
+
+S: Két vevő vásárlási vektorában a = 3 terméket mindketten, b = 1-et csak az első, c = 2-t csak a második vett, d = 10-et egyikük sem. Mekkora a Jaccard-együttható?
+> 0,5 ± 0,001
+= J = a/(a + b + c) = 3/6 = 0,5; az egyszerű egyezési együttható (3 + 10)/16 ≈ 0,81 lenne.
+
+E: Miért a Jaccard-együttható a megfelelő hasonlóság vásárlási kosarakra?
++ mert figyelmen kívül hagyja a közös hiányt: két vevő nem lesz hasonló attól, hogy egyikük sem vett adventi koszorút
+- mert a közös nullákat is egyezésnek tekinti
+- mert folytonos változókra készült
+- mert mindig nagyobb értéket ad
+= Vegyes típusú változókra a Gower-féle hasonlóság használható.
+
+P: Párosítsd a csoportok közötti távolságot a definíciójával!
+~ egyszerű kapcsolódás :: a legközelebbi pontpár távolsága
+~ teljes kapcsolódás :: a legtávolabbi pontpár távolsága
+~ átlagos kapcsolódás :: az összes pontpár távolságának átlaga
+~ Ward-módszer :: az összevonás okozta csoporton belüli négyzetes eltérés növekedése
+= A Lance–Williams-formula mindegyiket egységesen frissíti.
+
+@ sec-hierarchikus
+E: Mit mutat a dendrogram?
++ az egyesítő eljárás összevonásainak sorrendjét és az összevonáskori távolságokat; adott magasságban elvágva adja a csoportokat
+- a csoportok középpontjait
+- a változók korrelációját
+- a sziluettértékeket
+= Az egyesítő (agglomeratív) eljárás minden objektumot külön csoportként indít.
+
+I+: Egyszerű kapcsolódásra a Lance–Williams-formula az összevont csoport távolságára min(d_ik, d_jk)-t adja.
+= α = 1/2, β = 0, γ = −1/2: ½d_ik + ½d_jk − ½|d_ik − d_jk| = min(d_ik, d_jk).
+
+@ sec-particionalo
+T: Melyek a k-átlag algoritmus korlátai?
++ gömbszerű, hasonló méretű csoportokat feltételez
++ érzékeny a kiugró értékekre
++ a csoportok számát előre meg kell adni
++ csak lokális minimumot talál, amely a kezdőpontoktól függ
+- nagy adathalmazokra nem skálázódik
+= A k-means++ kezdőpont-választás és a többszöri futtatás segít.
+
+E: Miért konvergál a Lloyd-algoritmus véges sok lépésben?
++ mert mindkét lépés (hozzárendelés, frissítés) nem növeli a célfüggvényt, és a lehetséges hozzárendelések száma véges
+- mert a globális optimumot keresi
+- mert a középpontok rögzítettek
+- nem konvergál
+= Csak lokális minimumban áll meg.
+
+E: Mi a k-medoid előnye a k-átlaggal szemben?
++ tetszőleges különbözőségmátrixszal működik (kategorikus, vegyes adatra is), és kevésbé érzékeny a kiugró értékekre
+- gyorsabb
+- nem kell megadni a csoportok számát
+- globális optimumot talál
+= A középpont a csoport egy tényleges objektuma, a medoid.
+
+@ sec-fcm
+S: Fuzzy c-átlag, két csoport, m = 2. Egy pont távolsága az első középponttól D₁ = 1, a másodiktól D₂ = 2. Mekkora a tagsági értéke az első csoportban?
+> 0,8 ± 0,001
+= μ₁ = 1/[(D₁/D₁)² + (D₁/D₂)²] = 1/(1 + 0,25) = 0,8.
+
+E: Mi történik a fuzzy kitevő hatására, ha m → 1?
++ a k-átlag kemény partícióját kapjuk vissza
+- minden tagsági érték 1/c lesz
+- a csoportok elnyújtottá válnak
+- az algoritmus nem konvergál
+= Minél nagyobb m, annál „elmosódottabbak” a csoportok; tipikusan m = 2.
+
+E: Mit tud a Gustafson–Kessel-algoritmus az euklideszi FCM-mel szemben?
++ minden csoporthoz saját, fuzzy kovarianciamátrixból származó adaptív normát rendel, így elnyújtott, hipersík jellegű csoportokat is felismer
+- gyorsabban fut
+- nem igényli a csoportszám megadását
+- kemény partíciót ad
+= Ez a folyamatadatok lokálisan lineáris modelljeinek azonosításában hasznos.
+
+@ sec-gmm
+P: Párosítsd az EM-algoritmus lépését a tartalmával!
+~ E-lépés :: a felelősségek (komponensvalószínűségek) kiszámítása a jelenlegi paraméterekkel
+~ M-lépés :: a súlyok, várható értékek és kovarianciák újrabecslése a felelősségekkel súlyozva
+~ BIC :: a csoportszám megválasztása: a jobb illeszkedést a paraméterszámmal bünteti
+= Ha minden kovarianciát σ²I-re rögzítünk és σ → 0, a k-átlagot kapjuk.
+
+@ sec-dbscan
+P: Párosítsd a DBSCAN ponttípusát a definíciójával!
+~ magpont :: az ε sugarú környezetében legalább minPts pont van
+~ határpont :: nem magpont, de egy magpont környezetébe esik
+~ zajpont :: se nem magpont, se nem határpont
+= A DBSCAN tetszőleges alakú csoportokat felismer; eltérő sűrűségekre a HDBSCAN való.
+
+@ sec-som
+E: Mit mutat az önszerveződő térkép U-mátrixa?
++ minden neuronnál a szomszédos prototípusoktól vett átlagos távolságot; a nagy értékek (gerincek) a csoporthatárokat jelzik
+- a neuronok tanulási rátáját
+- a bemeneti változók korrelációját
+- a csoportok elemszámát
+= A SOM a hasonló objektumokat szomszédos neuronokra képezi le.
+
+@ sec-validacio
+S: Egy objektum saját csoportján belüli átlagos távolsága a = 2, a legközelebbi másik csoport pontjaitól vett átlagos távolsága b = 5. Mekkora a sziluettértéke?
+> 0,6 ± 0,001
+= s = (b − a)/max(a, b) = 3/5 = 0,6.
+
+P: Párosítsd az értékelő mutatót a jellemzőjével!
+~ sziluett-együttható :: belső mutató, −1 és 1 közé esik, a nagyobb a jobb
+~ Davies–Bouldin-index :: belső mutató, a kisebb a jobb
+~ korrigált Rand-index :: külső mutató ismert besorolással, véletlennél 0 körüli
+= A stabilitásvizsgálat azt méri, mennyire változik a csoportosítás kis adatváltozásra.
+
+I-: A belső mutatók mindig egyértelműen megadják a csoportok helyes számát.
+= Gyakran nem adnak egyértelmű választ; a végső döntés a felhasználás céljától is függ.

@@ -66,6 +66,12 @@ nélkül futtatható és módosítható. A könyv teljes forrása – a szöveg,
 adatgenerátorok – nyilvános GitHub-tárolóban érhető el; a hibák bejelentését és a
 javítási javaslatokat ott várom.
 
+Az órai munkát fejezetenként egy 90 perces órára szánt, szerkeszthető PowerPoint-diasor
+(PDF-ben is) és egy önellenőrző teszt segíti. A teszt minden indításkor 12 kérdést sorsol a
+fejezet kérdésbankjából, és minden válasz után magyarázatot ad, a könyv megfelelő
+szakaszára mutató linkkel. Az órai anyagok a
+<https://complexsystemsintelligence.github.io/adatbanyaszat/oktatas/> oldalon érhetők el.
+
 ## Konvenciók {.unnumbered}
 
 A szövegben a magyar helyesírás szerinti tizedesvesszőt használom, a programkódban és a

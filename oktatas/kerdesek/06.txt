@@ -1,0 +1,104 @@
+# 6. Asszociációs szabályok
+
+@ sec-asszoc-alapfogalmak
+S: Nyolc kosárból 5 tartalmaz kávét, 5 tejet, és 4 mindkettőt. Mekkora a „kávé ⇒ tej” szabály megbízhatósága?
+> 0,8 ± 0,001
+= c = s(kávé ∪ tej)/s(kávé) = (4/8)/(5/8) = 0,8.
+
+S: Ugyanennél az adatnál mekkora a „kávé ⇒ tej” szabály liftje?
+> 1,28 ± 0,01
+= lift = s(X ∪ Y)/(s(X)·s(Y)) = 0,5/(0,625·0,625) = 1,28: pozitív kapcsolat.
+
+S: Hány lehetséges asszociációs szabály képezhető d = 3 elemből?
+> 12 ± 0
+= 3^d − 2^(d+1) + 1 = 27 − 16 + 1 = 12; minden elem az előzménybe, a következménybe vagy egyikbe sem kerülhet.
+
+E: Miért reménytelen a kimerítő keresés a PannonShop 60 termékén?
++ mert 2⁶⁰ ≈ 10¹⁸ lehetséges elemhalmaz van
+- mert a termékek száma túl kicsi
+- mert az adatok hiányosak
+- mert a szabályok nem értelmezhetők
+= A feladatot két lépésre bontjuk: gyakori elemhalmazok keresése, majd szabályképzés.
+
+@ sec-apriori
+E: Mit mond ki az Apriori-elv?
++ ha egy elemhalmaz gyakori, minden részhalmaza is gyakori; vagyis ha ritka, minden bővítése is ritka
+- ha egy elemhalmaz gyakori, minden bővítése is gyakori
+- a megbízhatóság mindig anti-monoton
+- a gyakori elemhalmazok száma mindig kicsi
+= A támogatottság anti-monoton: X ⊆ Y ⇒ s(X) ≥ s(Y).
+
+P: Párosítsd az Apriori jelöltképzési lépését a tartalmával!
+~ összekapcsolás :: két, az első k − 2 elemükben egyező gyakori (k−1)-elemhalmaz egyesítése
+~ metszés :: azon jelöltek elhagyása, amelyeknek van ritka (k−1)-elemű részhalmaza
+~ számlálás :: a megmaradt jelöltek támogatottsága egyetlen adatbázis-bejárással
+= Az algoritmus szintenként halad, amíg F_k üres nem lesz.
+
+E: A kézi példában a {kávé, tej, cukor} jelöltet a metszés elhagyja. Miért?
++ mert a {tej, cukor} részhalmaza ritka
+- mert a kávé ritka
+- mert túl sok elemből áll
+- mert a cukor nem szerepel F₁-ben
+= Az Apriori-elv miatt egy ritka részhalmazzal rendelkező jelölt nem lehet gyakori.
+
+@ sec-fpgrowth
+P: Párosítsd az algoritmust a működési elvével!
+~ Apriori :: szintenkénti jelöltképzés és ismételt adatbázis-bejárás
+~ Eclat :: vertikális tid-listák metszése mélységi bejárással
+~ FP-growth :: tömör prefixfa és rekurzív bányászat feltételes mintabázisokon, jelöltképzés nélkül
+= Az FP-growth két bejárással építi fel az FP-fát.
+
+S: Eclat: a kávé tid-listája {1, 2, 4, 6, 7}, a tejé {1, 2, 4, 7, 8}. Mekkora a {kávé, tej} támogatottsági száma?
+> 4 ± 0
+= A metszet {1, 2, 4, 7}, hossza 4.
+
+@ sec-zart-maximalis
+P: Párosítsd a tömör reprezentációt a tulajdonságával!
+~ maximális gyakori elemhalmaz :: egyik valódi bővítése sem gyakori; a támogatottságok nem állíthatók vissza belőle
+~ zárt elemhalmaz :: egyik valódi bővítésének sem ugyanakkora a támogatottsága; a támogatottságok visszaállíthatók
+~ gyakori elemhalmaz :: támogatottsága eléri a küszöböt
+= maximális ⊆ zárt ⊆ gyakori.
+
+@ sec-szabalyok
+E: Egy Z gyakori elemhalmazból képzett szabályok közül miért nem kell vizsgálni a több elemű következményű „rokonokat”, ha egy szabály nem megbízható?
++ mert rögzített Z mellett a következmény bővítésekor (az előzmény szűkítésekor) a megbízhatóság nem nőhet
+- mert a több elemű következmény mindig ritka
+- mert a lift mindig 1
+- mindig vizsgálni kell
+= c = s(Z)/s(X), és a kisebb X támogatottsága nagyobb.
+
+E: A vásárlók 80%-a vesz kávét, a teát vásárlók 75%-a is vesz kávét. Mit jelez a „tea ⇒ kávé” szabály?
++ negatív kapcsolatot (lift ≈ 0,94), annak ellenére, hogy a megbízhatóság 75%
+- erős pozitív kapcsolatot
+- függetlenséget
+- okozati kapcsolatot
+= A megbízhatóságot mindig a következmény alapgyakoriságához kell viszonyítani.
+
+S: Mekkora a „kávé ⇒ tej” szabály conviction-értéke, ha s(tej) = 0,625 és c = 0,8? (három tizedesre)
+> 1,875 ± 0,005
+= conviction = (1 − s(Y))/(1 − c) = 0,375/0,2 = 1,875.
+
+P: Párosítsd az érdekességi mértéket a jelentésével!
+~ lift :: a megbízhatóság a következmény alapgyakoriságához viszonyítva; 1 a függetlenség
+~ leverage :: s(X ∪ Y) − s(X)s(Y), a különbség a független esethez képest
+~ conviction :: hányszor gyakrabban sérülne a szabály, ha X és Y független lenne
+= A mérőszámok választásához Tan és társai (2004) adnak szempontokat.
+
+I-: Egy erős asszociációs szabály okozati kapcsolatot bizonyít az előzmény és a következmény között.
+= Együttes előfordulást ír le; oka lehet közös harmadik tényező (például egy akció), és sok tesztelt szabály között a véletlen is produkál erős szabályokat.
+
+@ sec-asszoc-kiterjesztesek
+P: Párosítsd a kiterjesztést a jellemzőjével!
+~ többszintű szabályok :: termékhierarchia több szintjén keres, a redundáns alacsonyabb szintű szabályokat szűri
+~ mennyiségi szabályok :: numerikus attribútumok intervallumait tekinti elemeknek
+~ GSP :: gyakori sorozatok az Apriori-elv átvitelével
+~ PrefixSpan :: gyakori sorozatok vetített adatbázisokon
+= Ipari riasztásnaplókban a gyakori riasztássorozatok a riasztási árvizek csökkentését segítik.
+
+@ sec-asszoc-gyakorlat
+E: Miért nem egyezik pontosan a megtalált szabályok megbízhatósága a szimulátorba beültetett valószínűséggel?
++ mert a következmény a szabálytól függetlenül, a vevő saját preferenciái miatt is kosárba kerülhet, és több előzmény egymást erősíti
+- mert az algoritmus hibás
+- mert a sztornókat nem szűrtük ki
+- mert az FP-growth közelítő algoritmus
+= Az Apriori és az FP-growth ugyanazokat a gyakori elemhalmazokat adja.

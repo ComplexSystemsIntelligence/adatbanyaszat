@@ -1,0 +1,29 @@
+{
+  "rovid": "adatbanyaszat",
+  "konyvcim": "Adatbányászat",
+  "szerzo": "Abonyi János",
+  "konyv_mappa": ".",
+  "bib": "references.bib",
+  "web": "https://complexsystemsintelligence.github.io/adatbanyaszat/",
+  "notebook_minta": "https://colab.research.google.com/github/ComplexSystemsIntelligence/adatbanyaszat/blob/main/notebooks/{stem}.ipynb",
+  "notebook_mappa_stem": "notebooks",
+  "oktatas_web": "https://complexsystemsintelligence.github.io/adatbanyaszat/oktatas/",
+  "logo_feher": [
+    "assets/logo/pe-cimer-nevjel-fekvo-feher.svg"
+  ],
+  "zaro_dobozok": [
+    "osszefoglalo",
+    "onell",
+    "megoldas",
+    "forras",
+    "labor",
+    "projekt"
+  ],
+  "zaro_szakaszok": {
+    "osszefoglalo": "^Összefoglal",
+    "ellenorzo": "^Ellenőrző kérdések",
+    "feladatok": "^Feladatok",
+    "olvasmany": "^További olvasmány"
+  },
+  "kod_diak": true
+}

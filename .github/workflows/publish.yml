@@ -53,6 +53,15 @@ jobs:
         with:
           version: 1.11.9
           tinytex: false
+      - name: Órai diasorok az oktatas-anyagok ágból
+        run: |
+          mkdir -p oktatas/diasorok
+          if git fetch -q --depth=1 origin oktatas-anyagok; then
+            git archive FETCH_HEAD | tar -x -C oktatas/diasorok
+          else
+            echo "Az oktatas-anyagok ág még nem létezik; a diasorok kimaradnak."
+          fi
+          ls oktatas/diasorok | wc -l
       - name: Fordítás és közzététel a gh-pages ágon
         uses: quarto-dev/quarto-actions/publish@v2
         with:

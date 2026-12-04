@@ -1,0 +1,124 @@
+# 12. Idősorok elemzése
+
+@ sec-idosor-szerkezet
+E: Mikor megfelelő a multiplikatív felbontás (vagy a logaritmált sor additív felbontása)?
++ ha a szezonális ingadozás a sor szintjével arányos
+- ha nincs trend
+- ha a sor stacionárius
+- ha a szezonalitás periódusa ismeretlen
+= Additív felbontásban yₜ = Tₜ + Sₜ + Rₜ.
+
+E: Mi az STL előnye a klasszikus felbontással szemben?
++ lokális regresszióval, iteratívan becsli a komponenseket; a szezonális mintázat lassan változhat, robusztus változata a kiugró értékekre sem érzékeny
+- nem igényli a periódus megadását
+- csak trendet becsül
+- lineáris regresszióval dolgozik
+= Cleveland és társai (1990) dolgozták ki.
+
+E: Mit jelent, hogy egy idősor (gyengén) stacionárius?
++ várható értéke és szórása időben állandó, és két időpont kovarianciája csak a késleltetéstől függ
+- nincsenek benne kiugró értékek
+- értékei mindig pozitívak
+- periodikus
+= A trend és a szezonalitás megsérti; differenciálással vagy felbontással távolítható el.
+
+E: Mit mutat egy jó idősormodell maradékainak autokorrelációs függvénye?
++ fehér zajt: nincs szignifikáns autokorreláció; ezt a Ljung–Box-próba egyszerre több késleltetésre ellenőrzi
+- erős periodicitást
+- monoton csökkenő trendet
+- 1 körüli értékeket minden késleltetésre
+= Az ACF és a PACF mintázata az ARIMA-rend megválasztását is segíti.
+
+@ sec-elorejelzes
+P: Párosítsd a viszonyítási módszert az előrejelzésével!
+~ naiv :: az utolsó megfigyelést ismétli
+~ szezonális naiv :: az egy periódussal korábbi értéket adja
+~ sodródásos :: a naiv előrejelzést az eddigi átlagos változással tolja el
+= A nagy előrejelzési versenyek tanulsága: ezeket meglepően nehéz legyőzni.
+
+S: Egyszerű exponenciális simítás: α = 0,5, az előző szint ℓₜ₋₁ = 10, az új megfigyelés yₜ = 14. Mekkora az új szint?
+> 12 ± 0,001
+= ℓₜ = αyₜ + (1 − α)ℓₜ₋₁ = 7 + 5 = 12; az előrejelzés minden horizontra ℓₜ.
+
+P: Párosítsd a Holt–Winters-módszer komponensét a simítási paraméterével!
+~ szint (ℓ) :: α
+~ trend (b) :: β
+~ szezonális komponens (s) :: γ
+~ csillapított trend :: φ < 1
+= A módszercsalád állapottér-modellként (ETS) is felírható.
+
+E: Mit ír le az ARIMA(p, d, q) modell?
++ a d-szer differenciált sort p rendű autoregresszív és q rendű mozgóátlag-taggal
+- p trendet, d szezont és q kiugró értéket
+- egy p fokú polinomot
+- egy neurális hálót
+= A SARIMA ugyanezt a szerkezetet a szezonális késleltetésekre is alkalmazza.
+
+E: Mi a dinamikus regresszió (ARIMAX, SARIMAX)?
++ lineáris regresszió ARIMA-hibataggal, amely ismert vagy előre jelezhető külső változókat (termelési terv, időjárás) is felhasznál
+- csak a saját múltat használó modell
+- egy neurális háló
+- egy csoportosító módszer
+= A hűtési igény előrejelzésénél a külső változók hozták a legnagyobb javulást.
+
+S: Egy módszer MAE-je 3, a tanítóadatokon számolt naiv egylépéses előrejelzésé 6. Mekkora a MASE?
+> 0,5 ± 0,001
+= MASE = 3/6 = 0,5; az 1-nél kisebb érték jobb a naiv viszonyításnál.
+
+E: Miért problémás a MAPE?
++ nullához közeli értékeknél instabil, és aszimmetrikusan bünteti a túl- és az alulbecslést
+- mert mértékegységfüggő
+- mert nem számolható
+- mert mindig 1
+= Hyndman és Koehler (2006) ezért a MASE-t javasolta.
+
+E: Hogyan kell az előrejelző módszereket értékelni?
++ gördülő kezdőpontú értékeléssel: több kezdőpontból, mindig csak a kezdőpont előtti adatokat használva
+- véletlen keresztvalidációval
+- a tanítóadatokon
+- egyetlen véletlen felosztással
+= Kevés kezdőpontnál a módszerek sorrendje véletlenszerűen is megfordulhat.
+
+@ sec-idosor-hasonlosag
+E: Miért ad nagy euklideszi távolságot két egy lépéssel eltolt, egyébként azonos jelalak, és mi a megoldás?
++ mert az euklideszi távolság az azonos időpontú értékeket veti össze; a dinamikus idővetemítés (DTW) rugalmasan illeszti az időtengelyt, és itt nulla távolságot ad
+- mert a jelek zajosak; a megoldás a simítás
+- mert a jelek különböző hosszúak; a megoldás a vágás
+- nem ad nagy távolságot
+= A kézi példában az euklideszi távolság 3,46, a DTW 0.
+
+P: Párosítsd a DTW-fogalmat a szerepével!
+~ kumulált költségmátrix :: D(i, j) dinamikus programozással, O(nm) költséggel
+~ Sakoe–Chiba-sáv :: az utat a főátló környezetére korlátozza: gyorsít, és megakadályozza a túlzott vetemítést
+~ LB_Keogh-korlát :: olcsó alsó korlát, amellyel a jelöltek többsége teljes számítás nélkül kizárható
+= Az optimális vetemítési út a D(n, m) cellából követhető vissza.
+
+P: Párosítsd az idősor-reprezentációt a jellemzőjével!
+~ DFT :: frekvenciákra bont; az első együtthatók a lassú változásokat őrzik
+~ DWT (Haar) :: időben és frekvenciában lokalizált: szakaszátlagok és -különbségek
+~ PAA :: egyenlő hosszú szakaszok átlagai
+~ SAX :: a PAA-értékek normális kvantilisek szerinti betűkódja
+= A periodogram a rejtett periodicitások felderítésének eszköze.
+
+@ sec-idosor-osztalyozas
+E: Mi volt évtizedekig az idősor-osztályozás nehezen legyőzhető viszonyítási alapja?
++ az 1-legközelebbi szomszéd osztályozó DTW-távolsággal
+- a lineáris regresszió
+- a naiv Bayes
+- az asszociációs szabályok
+= Az újabb ROCKET és a konvolúciós hálók pontosságban és sebességben is előrelépést hoztak.
+
+E: Mit tesz a PELT-algoritmus?
++ a változáspontok számát és helyét egy büntetett költségfüggvény optimumaként, lineáris időben, egzakt módon határozza meg
+- az idősort Fourier-együtthatókra bontja
+- a hiányzó értékeket pótolja
+- az idősort betűkké alakítja
+= A szegmentálás az idősort belsőleg homogén szakaszokra bontja.
+
+@ sec-idosor-gyakorlat
+E: Melyik módszer adta a legjobb eredményt a PannonShop heti rendelésszámának előrejelzésében?
++ a növekedéssel korrigált szezonális naiv előrejelzés, amely a szakterületi tudást közvetlenül felhasználja
+- a SARIMA-modell
+- a Holt–Winters-módszer
+- a naiv előrejelzés
+= Két év adat kevés az éves periódusú Holt–Winters- és SARIMA-modellekhez.

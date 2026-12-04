@@ -1,0 +1,111 @@
+# 4. Feltáró adatelemzés és dimenziócsökkentés
+
+@ sec-eda-szemlelet
+E: Mit mutat Anscombe négy adatsora?
++ hogy azonos átlag, szórás, korreláció és regressziós egyenes mellett az adatok szerkezete teljesen különböző lehet, ezért az összefüggést számszerűsítés előtt meg kell nézni
+- hogy a korreláció mindig megbízható
+- hogy a regresszió nem alkalmazható kis mintákra
+- hogy négy adatsor elég minden elemzéshez
+= A feltáró adatelemzés célja a kérdések megtalálása; fő eszköze a vizualizáció.
+
+E: Miért jobb választás mennyiségek összehasonlítására az oszlop- vagy pontdiagram, mint a kördiagram?
++ mert az emberi szem a közös skálán lévő pozíciókat sokkal pontosabban hasonlítja össze, mint a szögeket vagy területeket
+- mert a kördiagram nem színezhető
+- mert a kördiagram csak két kategóriát tud ábrázolni
+- mert gyorsabban rajzolható
+= Cleveland és McGill (1984) kísérletei támasztják alá.
+
+@ sec-egyvaltozos
+E: Mire utal, ha egy változó átlaga többszöröse a mediánjának?
++ erős jobbra ferdeségre: kevés, nagyon nagy érték húzza fel az átlagot
+- balra ferdeségre
+- szimmetrikus eloszlásra
+- hiányzó értékekre
+= Ilyenkor a medián jobb tipikus érték, és a modellezés előtt logaritmikus transzformáció indokolt.
+
+E: Miért N − 1 a tapasztalati szórásnégyzet nevezője?
++ mert így a becslés torzítatlan (Bessel-korrekció)
+- mert így kisebb a szórás
+- mert az első megfigyelést kihagyjuk
+- megállapodás, nincs jelentősége
+= A részletes indoklást a valószínűségszámítási függelék tárgyalja.
+
+S: Egy minta IQR-je 20, elemszáma N = 1000. Mekkora a Freedman–Diaconis-szabály szerinti hisztogram-intervallumszélesség?
+> 4 ± 0,01
+= h = 2·IQR·N^(−1/3) = 2·20·0,1 = 4.
+
+P: Párosítsd az eszközt a funkciójával!
+~ magfüggvényes sűrűségbecslés :: minden megfigyelés köré egységnyi területű dombot helyez, és ezeket összegzi
+~ dobozdiagram :: öt számmal (medián, kvartilisek, bajuszok) foglalja össze az eloszlást
+~ Q–Q ábra :: a minta rendezett értékeit egy elméleti eloszlás kvantiliseihez hasonlítja
+= A KDE sávszélessége a hisztogram intervallumszélességének szerepét tölti be.
+
+E: Mit jelez, ha a normális Q–Q ábra pontjai nem egyenesen, hanem görbülten helyezkednek el?
++ ferdeséget: a minta eloszlása nem szimmetrikus
+- a minta normális eloszlású
+- hiányzó értékeket
+- túl kicsi mintát
+= Az „S” alak a normálisnál nehezebb vagy könnyebb farkakat jelez.
+
+@ sec-tobbvaltozos
+E: Miben különbözik a Spearman-féle rangkorreláció a Pearson-félétől?
++ a rangszámokra alkalmazza a képletet, így bármilyen monoton kapcsolatot kimutat, és kevéssé érzékeny a kiugró értékekre
+- csak kategorikus változókra értelmezett
+- mindig nagyobb értéket ad
+- a nemmonoton kapcsolatokat is kimutatja
+= Sok változónál a páronkénti korrelációkat hőtérképen ábrázoljuk.
+
+E: A Pannon üzemben a betáplálási áram és a keverőteljesítmény erősen korrelál. Mi a magyarázat?
++ mindkettő a gyártott termékminőségtől függ: ez zavaró változó (confounder), nem okozati kapcsolat
+- a keverő növeli a betáplálást
+- a betáplálás hajtja a keverőt
+- mérési hiba
+= A korreláció csak együttmozgást jelez; okozati következtetéshez kísérlet vagy a zavaró változók kontrollálása kell.
+
+@ sec-pca
+E: Melyik irány az első főkomponens?
++ a kovarianciamátrix legnagyobb sajátértékéhez tartozó sajátvektor
+- a legkisebb sajátértékhez tartozó sajátvektor
+- az első eredeti változó iránya
+- a legnagyobb átlagú változó iránya
+= A vetületek szórásnégyzete éppen a megfelelő sajátérték.
+
+S: A kovarianciamátrix sajátértékei: 5, 3, 1,5 és 0,5. Hány százalékát magyarázza az első két főkomponens a varianciának?
+> 80 ± 0,1 százalék
+= η₂ = (5 + 3)/(5 + 3 + 1,5 + 0,5) = 8/10 = 80%.
+
+S: Ugyanennél az adatnál mekkora az első két főkomponensből visszaállított adatok átlagos négyzetes hibája (a variancia egységében)?
+> 2 ± 0,01
+= A visszaállítás hibája az elhagyott sajátértékek összege: 1,5 + 0,5 = 2.
+
+E: Miért kell a PCA előtt standardizálni a °C-ban, m³/h-ban és kW-ban mért változókat?
++ mert a PCA a varianciát maximalizálja, így a nagy mértékegységű (nagy szórású) változók uralnák a főkomponenseket
+- mert a PCA csak pozitív számokkal működik
+- mert a standardizálás eltávolítja a korrelációt
+- nem kell
+= Standardizálva lényegében a korrelációs mátrixon végezzük a PCA-t.
+
+I+: A PCA a q dimenziós lineáris alterek közül a legkisebb négyzetes visszaállítási hibát adja.
+= Ez az Eckart–Young-tétel következménye; numerikusan az SVD-alapú számítás a stabilabb.
+
+@ sec-nemlinearis
+T: Mire kell figyelni a t-SNE eredményének értelmezésekor?
++ a csoportok mérete és a köztük lévő távolságok nem értelmezhetők
++ az eredmény erősen függ a perplexitás paramétertől
++ különböző futtatások eltérő képet adhatnak
++ tisztán véletlen adatban is „csoportokat” mutathat
+- a t-SNE minden távolságot pontosan megőriz
+= A t-SNE feltáró vizualizációra való, nem távolságalapú további elemzésre.
+
+P: Párosítsd a nemlineáris vetítést a jellemzőjével!
+~ klasszikus (metrikus) MDS :: euklideszi távolságok esetén a PCA-val egyenértékű
+~ Sammon-leképezés :: a kis távolságok megőrzésére helyez nagyobb hangsúlyt
+~ t-SNE :: a helyi szomszédsági szerkezetet őrzi meg, Kullback–Leibler-eltérést minimalizál
+= Hasonló célú, újabb módszer az UMAP.
+
+E: Miért fednek át a PannonShop törzsvásárlói és később lemorzsolódó vevői minden vetítésen?
++ mert az elpártolásukig hasonlóan viselkednek; a különbség a jövőbeli viselkedésükben van, amelyet felügyelt tanulással kell vizsgálni
+- mert a vetítések hibásak
+- mert túl kevés a vevő
+- mert a standardizálás elmosta a különbséget
+= A dimenziócsökkentés a meglévő szerkezetet mutatja meg, a jövőt nem.

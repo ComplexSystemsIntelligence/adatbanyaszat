@@ -1,0 +1,125 @@
+# 9. Osztályozás
+
+@ sec-osztalyozas-feladat
+P: Párosítsd a modellt a megközelítés típusával!
+~ logisztikus regresszió :: diszkriminatív: közvetlenül P(y | x)-et modellezi
+~ naiv Bayes :: generatív: p(x | y)-t és P(y)-t modellezi, majd a Bayes-tételt alkalmazza
+~ döntési fa :: diszkriminatív, tengelyekkel párhuzamos döntési határokkal
+= A modellek abban különböznek, milyen alakú döntési határokat tudnak leírni.
+
+@ sec-logreg
+S: Egy logisztikus regressziós modellben egy változó együtthatója w = ln 2 ≈ 0,693. Hányszorosára változik az esély, ha a változó egy egységgel nő?
+> 2 ± 0,01
+= Az esélyhányados e^w = e^(ln 2) = 2.
+
+E: Milyen döntési határt ad a logisztikus regresszió?
++ lineárisat: a wᵀx + b = 0 hipersíkot, ahol P = 0,5
+- tengelyekkel párhuzamos téglatesteket
+- tetszőleges görbe határt
+- kör alakút
+= A modell az esély logaritmusára lineáris.
+
+E: Mi a logisztikus regresszió célfüggvénye?
++ a negatív log-likelihood, vagyis a kereszt-entrópia (log-veszteség), regularizációval kiegészítve
+- a hibák négyzetösszege
+- a csuklóveszteség
+- a Gini-index
+= Konvex, ezért egyetlen minimuma van, de zárt alakú megoldása nincs.
+
+@ sec-dontesi-fak
+S: Egy csomópontban 9 jó és 5 selejtes tétel van. Mekkora az entrópia bitben? (három tizedesre)
+> 0,940 ± 0,002
+= H = −(9/14)log₂(9/14) − (5/14)log₂(5/14) ≈ 0,940.
+
+S: A Hőmérséklet szerinti felosztás: alacsony (3 jó, 2 selejt, H ≈ 0,971), normál (4 jó, H = 0), magas (2 jó, 3 selejt, H ≈ 0,971). Mekkora az információnyereség? (három tizedesre)
+> 0,247 ± 0,003
+= IG = 0,940 − (5/14)·0,971 − (4/14)·0 − (5/14)·0,971 ≈ 0,247.
+
+S: Mekkora a Gini-index egy olyan csomópontban, ahol a két osztály aránya 50–50%?
+> 0,5 ± 0,001
+= G = 1 − (0,5² + 0,5²) = 0,5; ez kétosztályos esetben a maximum.
+
+E: Miért korrigálja a C4.5 az információnyereséget nyereségaránnyal?
++ mert az információnyereség előnyben részesíti a sok értéket felvevő (azonosító-szerű) változókat, amelyek tiszta, de értelmetlen felosztást adnak
+- mert az entrópia negatív lehet
+- mert a Gini-index pontatlan
+- mert csak bináris vágásokat enged
+= A CART csak bináris vágásokat végez és a Gini-indexet használja.
+
+E: Mit minimalizál a CART költség–komplexitás metszése?
++ R_α(T) = R(T) + α|T|: a fa hibáját a levelek számával büntetve; α-t keresztvalidációval választjuk
+- a fa mélységét
+- a gyökér entrópiáját
+- a tanítóhibát önmagában
+= A döntési fák fő hátránya a nagy variancia.
+
+@ sec-bayes
+E: Mi a naiv Bayes-osztályozó egyszerűsítő feltevése?
++ az osztályon belül a jellemzők feltételesen függetlenek
+- minden osztály egyformán valószínű
+- a jellemzők normális eloszlásúak
+- a jellemzők függetlenek az osztálytól
+= A feltevés szinte sosem teljesül, a pontosság mégis gyakran jó; a valószínűségek viszont rosszul kalibráltak.
+
+S: Egy kategorikus változó egy értéke a 5 elemű osztályban egyszer sem fordult elő, a változónak 3 lehetséges értéke van. Mekkora a Laplace-simított feltételes valószínűség? (három tizedesre)
+> 0,125 ± 0,001
+= (N_c,v + 1)/(N_c + V_j) = (0 + 1)/(5 + 3) = 0,125; így a szorzat nem válik nullává.
+
+E: Milyen speciális Bayes-háló a naiv Bayes-osztályozó?
++ amelyben az osztályváltozó minden jellemző egyetlen szülője
+- amelyben minden jellemző minden másiknak szülője
+- amelyben nincs irányított él
+- amelyben a jellemzők az osztály szülői
+= A Bayes-háló a feltételes függetlenségeket irányított körmentes gráffal írja le.
+
+@ sec-knn
+E: Hogyan hat a k értéke a k-legközelebbi szomszéd módszer döntési határára?
++ kis k-nál nagyon szabálytalan (nagy variancia), nagy k-nál elsimul (nagy torzítás)
+- kis k-nál sima, nagy k-nál szabálytalan
+- nem hat rá
+- csak a futási időt befolyásolja
+= A k értékét keresztvalidációval választjuk; a változókat standardizálni kell.
+
+I+: Végtelen sok tanítóadat esetén az 1-NN hibája legfeljebb kétszerese a Bayes-hibának.
+= Cover és Hart (1967) klasszikus eredménye.
+
+@ sec-svm
+E: Mekkora a margó szélessége a normált SVM-ben?
++ 2/‖w‖
+- ‖w‖
+- 1/‖w‖²
+- 2‖w‖
+= Ezért a margó maximalizálása ½‖w‖² minimalizálása a feltételek mellett.
+
+P: Párosítsd az SVM-fogalmat a jelentésével!
+~ támaszvektorok :: a margón fekvő pontok, egyedül ezek határozzák meg a döntési határt
+~ C paraméter :: a megsértések büntetése: nagy C keskeny margó, nagy variancia
+~ kerneltrükk :: skaláris szorzatok kernelfüggvénnyel helyettesítve, nemlineáris határ
+~ csuklóveszteség :: max(0, 1 − y(wᵀx + b)), a puha margó veszteségfüggvénye
+= A radiális kernel γ paramétere a döntési határ hajlékonyságát szabályozza.
+
+@ sec-egyuttes
+S: Zsákolás: az egyes fák varianciája σ² = 1, páronkénti korrelációjuk ρ = 0,5. Mekkora az átlag varianciája B = 10 fa esetén?
+> 0,55 ± 0,001
+= ρσ² + (1 − ρ)σ²/B = 0,5 + 0,05 = 0,55; B → ∞ esetén is legalább 0,5 marad.
+
+E: Hogyan csökkenti a véletlen erdő a fák közötti korrelációt?
++ minden vágásnál csak a változók egy véletlen részhalmazából (osztályozásnál tipikusan √n változóból) választhat
+- sekély fákat használ
+- a fákat egymás után tanítja
+- a hibás megfigyelések súlyát növeli
+= A zsákon kívüli (out-of-bag) megfigyelések ingyenes validációs halmazt adnak.
+
+P: Párosítsd az együttes módszert a fő hatásával!
+~ zsákolás :: a variancia csökkentése független bootstrap-modellek átlagolásával
+~ AdaBoost :: a hibásan osztályozott megfigyelések súlyának növelése
+~ gradiens-boosting :: kis fák illesztése a veszteség negatív gradiensére (pszeudomaradékokra)
+= Közepes méretű táblázatos adatokon a fa alapú együttes modellek jellemzően legalább olyan jók, mint a mély hálók.
+
+@ sec-ertelmezes
+E: Mit jelent, ha egy változó permutációs fontossága nagy?
++ hogy a modell támaszkodik rá; nem azt, hogy okozati hatása van
+- hogy okozati hatása van a célváltozóra
+- hogy a változó hibás
+- hogy a modell túltanult
+= Korrelált változóknál egyenként mindkettő fontossága kicsinek tűnhet.

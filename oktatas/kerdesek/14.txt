@@ -1,0 +1,120 @@
+# 14. Ügyfélanalitika
+
+@ sec-crm-eletciklus
+E: Mi a vevői életciklus elemzési döntéseinek közös mércéje?
++ az ügyfélérték: a vevőtől a kapcsolat során várható jövőbeli nyereség
+- a vevő életkora
+- a vásárlások száma
+- a vevő lakóhelye
+= Az életciklus szakaszai: megszerzés, fejlesztés, megtartás, visszanyerés.
+
+@ sec-rfm
+P: Párosítsd az RFM-mutatót a jelentésével!
+~ recency :: mennyi ideje vásárolt utoljára
+~ frequency :: milyen gyakran vásárol
+~ monetary :: mennyit költ
+= A klasszikus eljárás kvintilisekre bont, 5 a legjobb pont.
+
+E: Mi az RFM-elemzés fő korlátja?
++ pillanatfelvétel: nem adja meg a jövőbeli értéket, és nem veszi figyelembe, hogy egy ritkán vásárlónál a hosszú szünet normális, egy gyakorinál a távozás jele
+- túl bonyolult
+- nem használ vásárlási adatokat
+- csak szerződéses kapcsolatra alkalmazható
+= Erre adnak választ a BTYD valószínűségi modellek.
+
+@ sec-clv
+S: Állandó fedezet m = 10 000 Ft időszakonként, megtartási ráta r = 0,8, diszkontráta d = 0,1. Mekkora a végtelen horizontú ügyfélérték forintban? (egészre)
+> 26 667 ± 2 Ft
+= CLV = m·r/(1 + d − r) = 8000/0,3 ≈ 26 667 Ft.
+
+E: Miért kell valószínűségi modell a webáruházak vevőinek ügyfélértékéhez?
++ mert a kapcsolat nem szerződéses: a távozás nem figyelhető meg közvetlenül, csak az, hogy a vevő egy ideje nem vásárolt
+- mert a vásárlások nem rögzítettek
+- mert a vevők száma túl nagy
+- mert az előfizetéses képlet túl pontos
+= A szerződéses helyzetben (előfizetés) a lemorzsolódás megfigyelhető.
+
+T: Melyek a BG/NBD modell feltevései?
++ aktív állapotban a vásárlások Poisson-folyamatot követnek
++ a vásárlási intenzitás a vevők között gamma-eloszlású
++ minden vásárlás után a vevő p valószínűséggel inaktívvá válik, p béta-eloszlású
++ az intenzitás és a p független
+- a vevők minden évben egyformán vásárolnak
+= A vevő teljes története helyett elég x, t_x és T: lényegében az RFM-mutatók.
+
+E: Mit formalizál a BG/NBD „még aktív” valószínűsége?
++ az RFM intuícióját: az utolsó vásárlás óta eltelt inaktív idő annál inkább a távozás jele, minél gyakrabban vásárolt korábban a vevő
+- hogy a gyakori vásárlók sosem távoznak
+- hogy minden vevő egyformán valószínűen aktív
+- hogy a vásárlási érték határozza meg az aktivitást
+= A képletben a (α + T)/(α + t_x) hányados kitevője r + x.
+
+E: Mit tesz a gamma–gamma modell kevés tranzakciójú vevő átlagos vásárlási értékével?
++ a populációs átlag felé húzza (zsugorítás); sok tranzakciónál a vevő saját átlaga dominál
+- változatlanul hagyja
+- nullára állítja
+- megduplázza
+= Feltételezi, hogy a vásárlások értéke független a gyakoriságuktól.
+
+E: Miért becsülte alul a BG/NBD modell a PannonShop második félévi vásárlásait?
++ mert időben állandó intenzitást feltételez, a második félév viszont az év végi szezonális csúcsot tartalmazza, és a forgalom közben nőtt
+- mert a modell rossz paramétereket kapott
+- mert a vevők száma csökkent
+- mert az adatok hiányosak
+= Az egyszerű változat ereje a vevők rangsorolásában van.
+
+@ sec-ajanlo
+P: Párosítsd az ajánlórendszer-típust a működésével!
+~ felhasználóalapú kollaboratív szűrés :: a hasonló vevők által vett, a vevő által még nem vett termékeket ajánlja
+~ tételalapú kollaboratív szűrés :: a vevő korábbi vásárlásaihoz hasonló (közös vásárlókkal rendelkező) termékeket ajánl
+~ mátrixfaktorizáció :: vevőket és termékeket közös, alacsony dimenziós látens térbe képez
+~ népszerűségi ajánló :: mindenkinek a legnépszerűbb, még meg nem vett termékeket ajánlja
+= Kis termékválaszték mellett a népszerűségi ajánlót meglepően nehéz legyőzni.
+
+E: Hogyan értékeljük az ajánlórendszert?
++ a jövőbeli vásárlások visszatartásával: korábbi időszakon tanítunk, és mérjük, hány később vett termék szerepel a lista első K helyén
+- a tanítóadatokon mért pontossággal
+- a vevők elégedettségi kérdőívével
+- a termékek számával
+= Mérőszámok: találati arány, precision@K, recall@K.
+
+@ sec-uplift
+P: Párosítsd az uplift-negyedet a vevő viselkedésével!
+~ meggyőzhető :: csak a kampány hatására marad
+~ biztos :: kampány nélkül is maradna
+~ elveszett :: kampánnyal sem marad
+~ alvó kutya :: éppen a kampány hatására távozik
+= A kockázatalapú célzás az elveszetteket és az alvó kutyákat is megcélozza.
+
+E: Miért nem elég a lemorzsolódási kockázat szerint célozni egy megtartási kampányt?
++ mert a kérdés az, hogy kinél változtat a kampány a kimeneten; a legnagyobb kockázatú vevők között sok az elveszett, és a biztosakra fölöslegesen költünk
+- mert a kockázat nem becsülhető
+- mert a kampány mindig hatástalan
+- elég
+= A kampány haszna így kisebb lehet a vártnál, vagy akár negatív is.
+
+S: Randomizált kísérlet: a kampányt kapott csoportban a lemorzsolódás 10%, a kontrollcsoportban 15%, mindkét csoport 1000 fős. Hány százalékponttal csökkentette a kampány a lemorzsolódást?
+> 5 ± 0,01 százalék
+= τ̂ = 0,15 − 0,10 = 0,05; a standard hiba √(0,09/1000 + 0,1275/1000) ≈ 0,015.
+
+E: Mi az oksági következtetés alapproblémája?
++ egy vevőnél soha nem figyelhetjük meg egyszerre, mi történik kampánnyal és kampány nélkül
+- a vevők túl sokan vannak
+- a kampány költsége ismeretlen
+- a lemorzsolódás nem mérhető
+= A randomizált kísérlet a csoportok azonos eloszlásával oldja fel.
+
+E: Hogyan értékeljük az uplift-modellt, ha az egyéni hatás nem figyelhető meg?
++ a vevőket a becsült uplift szerint rendezzük, és a lista elejére számoljuk a kezelt és a kontroll csoport kimenetének különbségét (Qini-görbe)
+- egyedi előrejelzésenként a tévesztési mátrixszal
+- a tanítóhibával
+- az AUC-val a lemorzsolódásra
+= A kétmodelles megközelítés (T-learner) a legegyszerűbb uplift-modell.
+
+@ sec-ugyfel-etika
+T: Milyen jogi és etikai követelmények érintik az ügyfélanalitikát?
++ a vevők pontszám szerinti besorolása profilalkotás, amelyről tájékoztatni kell
++ a kizárólag automatizált, jelentős hatású döntésekkel szemben emberi beavatkozás kérhető
++ a védett tulajdonságokkal korreláló jellemzők közvetett diszkriminációhoz vezethetnek
+- az ügyfélanalitikára a GDPR nem vonatkozik
+= A döntések hatását csoportonként monitorozni kell.

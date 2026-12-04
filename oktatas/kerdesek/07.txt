@@ -1,0 +1,123 @@
+# 7. Modellértékelés
+
+@ sec-altalanositas
+E: Miért optimista becslése a tanítóhiba az általánosítási hibának?
++ mert a modell paramétereit éppen ezekre az adatokra hangoltuk; minél rugalmasabb a modellcsalád, annál nagyobb a különbség
+- mert a tanítóhalmaz mindig kisebb
+- mert a tanítóhiba mindig nulla
+- mert a tesztadatok zajosabbak
+= A magas fokszámú polinom minden ponton áthaladhat, mégis rosszul általánosít.
+
+P: Párosítsd a fogalmat a leírásával!
+~ alultanulás :: a modell nem képes leírni a valódi összefüggést (nagy torzítás)
+~ túltanulás :: a modell a zajt is megtanulja (nagy variancia)
+~ csökkenthetetlen zaj :: a σ² tag, amelyet semmilyen modell nem tüntet el
+= A jó modell a torzítás és a variancia közötti egyensúlyt találja meg.
+
+T: Mivel csökkenthető a modell varianciája?
++ több adattal
++ egyszerűbb modellel
++ regularizációval
++ sok modell átlagolásával (együttes modellek)
+- rugalmasabb modellcsaláddal
+= A rugalmasabb modellcsalád a torzítást csökkenti, a varianciát növeli.
+
+@ sec-validacio-semak
+E: Miért kell háromfelé (tanító-, validációs, teszthalmaz) bontani az adatokat, ha hiperparamétereket is hangolunk?
++ mert a hangolásra használt halmaz eredménye optimistává válik; a teszthalmazt csak egyszer, a végső modell értékelésére szabad használni
+- mert a scikit-learn ezt írja elő
+- mert így gyorsabb a tanítás
+- nem kell, a teszthalmaz hangolásra is használható
+= A hiperparaméter például a polinom fokszáma vagy a fa mélysége.
+
+E: Milyen validáció szükséges idősoros adatoknál?
++ gördülő kezdetű (expanding window) validáció, ahol a modell mindig csak a múltból tanul
+- véletlen K-szoros keresztvalidáció
+- leave-one-out véletlen sorrendben
+- semmilyen
+= Véletlen felosztásnál a modell interpolál, élesben viszont előre kell jeleznie.
+
+E: Mire való a beágyazott keresztvalidáció?
++ torzítatlan teljesítménybecslésre hiperparaméter-hangolás mellett: a külső ciklus becsül, a belső hangol, kizárólag a külső kör tanítórészén
+- a tanítás gyorsítására
+- a kiugró értékek kiszűrésére
+- az osztályarányok megőrzésére
+= A kiválasztott modell egyszerű keresztvalidációs hibája optimista, mert sok közül a legjobbat választottuk.
+
+P: Párosítsd a validációs sémát a helyzettel!
+~ rétegzett keresztvalidáció :: kiegyensúlyozatlan osztályok, az osztályarányok megőrzése
+~ csoportos keresztvalidáció :: egy vevő több rekordja nem kerülhet mindkét halmazba
+~ véletlen keresés :: sok hiperparaméter hatékony hangolása
+= K = 5 vagy 10 jó kompromisszum a becslés torzítása és varianciája között.
+
+@ sec-regresszio-metrikak
+S: Három előrejelzés hibája: +1, −1 és +2. Mekkora az RMSE? (három tizedesre)
+> 1,414 ± 0,002
+= RMSE = √((1 + 1 + 4)/3) = √2 ≈ 1,414; az MAE = 4/3 ≈ 1,333.
+
+I+: Új adatokon a determinációs együttható (R²) negatív is lehet.
+= Az átlaggal való előrejelzés R² = 0-t ad; egy ennél rosszabb modell negatív R²-et kap.
+
+@ sec-osztalyozas-metrikak
+S: Tévesztési mátrix: TP = 40, FN = 10, FP = 20, TN = 930. Mekkora az érzékenység (recall)?
+> 0,8 ± 0,001
+= Érzékenység = TP/(TP + FN) = 40/50 = 0,8.
+
+S: Ugyanennél a mátrixnál mekkora a pontosság (precision)? (három tizedesre)
+> 0,667 ± 0,002
+= Pontosság = TP/(TP + FP) = 40/60 ≈ 0,667; az F1 ≈ 0,727.
+
+E: Ha a termékek 9%-a hibás, mekkora helyes arányt ér el a „minden termék jó” triviális osztályozó, és miért félrevezető?
++ 91%-ot, miközben egyetlen hibás terméket sem talál meg; kiegyensúlyozatlan osztályoknál a helyes arány félrevezető
+- 9%-ot
+- 50%-ot
+- 100%-ot
+= Ezért az érzékenységet, a pontosságot és az F1-et kell nézni.
+
+E: Mi az AUC valószínűségi értelmezése?
++ annak a valószínűsége, hogy egy véletlen pozitív eset pontszáma nagyobb, mint egy véletlen negatívé
+- a helyesen osztályozott esetek aránya
+- a pozitív osztály aránya
+- a kalibráció hibája
+= Az AUC független a küszöbtől és az osztályaránytól.
+
+E: Miért informatívabb erősen kiegyensúlyozatlan feladatban a pontosság–érzékenység (PR) görbe a ROC-görbénél?
++ mert a sok negatív eset miatt az álpozitív arány akkor is kicsi marad, ha az álpozitívak száma nagy; a PR-görbe ezt megmutatja
+- mert a PR-görbe mindig magasabb
+- mert a ROC-görbe nem rajzolható ki
+- nem informatívabb
+= A PR-görbén a véletlen osztályozó szintje a pozitív osztály aránya.
+
+S: Egy kimaradt lemorzsolódó vevő tízszer többe kerül, mint egy fölösleges ajánlat (C_FN = 10, C_FP = 1). Mekkora az optimális döntési küszöb jól kalibrált valószínűségeknél? (három tizedesre)
+> 0,091 ± 0,002
+= Küszöb = C_FP/(C_FP + C_FN) = 1/11 ≈ 0,091, messze a 0,5 alatt.
+
+E: Mit jelent, hogy egy osztályozó kalibrált?
++ a becsült valószínűségek a valódi relatív gyakoriságokat tükrözik: a 0,3-at kapó esetek kb. 30%-a pozitív
+- a helyes aránya 100%
+- az AUC-ja 1
+- minden osztályt egyenlő arányban jelez
+= Ellenőrzése megbízhatósági diagrammal és Brier-pontszámmal; utólagos javítása Platt-skálázással vagy izotonikus regresszióval.
+
+T: Melyek a kiegyensúlyozatlan osztályok kezelésének fő lehetőségei?
++ osztálysúlyozás
++ újramintavételezés (például SMOTE) csak a tanítóhalmazon
++ a döntési küszöb eltolása
+- a teszthalmaz újramintavételezése
+= A validációs és a teszthalmaz eredeti eloszlását meg kell őrizni.
+
+@ sec-osszehasonlitas
+E: Mi a modellek összehasonlításának legfontosabb gyakorlati szabálya?
++ mindig hasonlítsunk egy egyszerű viszonyítási modellhez (többségi osztály, átlag, előző érték)
+- mindig a legbonyolultabb modellt válasszuk
+- elég a tanítóhibát összevetni
+- a t-próba mindig megbízható a foldok között
+= A foldok eredményei nem függetlenek, ezért a szokásos t-próba túl gyakran mutat „szignifikáns” különbséget.
+
+@ sec-ertekeles-gyakorlat
+E: Hogyan kell a lemorzsolódás célváltozóját definiálni, hogy ne legyen szivárgás?
++ egy határnapot választunk: a jellemzőket csak az azt megelőző vásárlásokból számoljuk, a címkét a határnap utáni időszak adja
+- a teljes időszak vásárlásaiból számoljuk a jellemzőket és a címkét is
+- a címkét a vevő utolsó vásárlásából számoljuk
+- véletlenszerűen
+= Így a modell pontosan azt az információt kapja, amely egy valós döntéskor rendelkezésre állna.

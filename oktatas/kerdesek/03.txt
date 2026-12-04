@@ -1,0 +1,144 @@
+# 3. Adatelőkészítés
+
+@ sec-skalak
+P: Párosítsd a mérési skálát az értelmes középértékkel!
+~ névleges :: módusz
+~ sorrendi :: medián
+~ intervallum :: átlag
+~ arány :: átlag és mértani közép
+= Stevens (1946) négy skálát különböztet meg.
+
+E: Miért értelmetlen az irányítószámok átlagolása?
++ mert az irányítószám számjegyekből áll, de névleges változó
+- mert túl nagy számok
+- mert intervallumskálájú
+- nem értelmetlen
+= Kódoláskor sem szabad nem létező sorrendet vagy távolságot bevinni.
+
+I-: A 20 °C kétszer olyan meleg, mint a 10 °C.
+= A Celsius-skála intervallumskála, nullpontja önkényes, ezért a hányados nem értelmezhető.
+
+@ sec-adatminoseg
+P: Párosítsd az adatminőségi problémát a helyes kezelésével!
+~ hiányzó vevőazonosító (vendégvásárlás) :: forgalmi elemzésben megtartható, vevőszintűben nem használható
+~ duplikált sor azonos számlaszámmal és időbélyeggel :: rögzítési hiba, törölni kell
+~ listaár sokszorosán rögzített ár :: elírás, a helyes érték kikövetkeztethető és javítható
+~ postaköltség-tétel :: nem termék, a termékszintű elemzésből ki kell zárni
+= Kevés, de nagy értékű hiba is jelentősen eltorzíthatja az összesítéseket.
+
+E: Mit mond a rendezett adat (tidy data) elve?
++ minden változó egy oszlop, minden megfigyelés egy sor, minden megfigyelési egység egy tábla
+- minden adat egyetlen táblában legyen
+- a táblák legyenek normalizáltak
+- a hiányzó értékeket nullával kell jelölni
+= Wickham (2014) fogalmazta meg.
+
+@ sec-hianyzo
+P: Párosítsd a hiányzási mechanizmust a példájával!
+~ MCAR :: egy szenzor véletlenszerű, rövid adatátviteli kiesései
+~ MAR :: a laboráns hétvégén ritkábban vesz mintát
+~ MNAR :: egy érzékelő a méréshatára felett nem ad értéket
+= Rubin (1976) nyomán.
+
+E: Melyik hiányzási mechanizmusnál nem torzít az esetek elhagyása (csak a mintanagyságot csökkenti)?
++ MCAR
+- MAR
+- MNAR
+- mindegyiknél torzít
+= MAR esetén a torzítás a megfigyelt változókkal korrigálható, MNAR esetén csak szakterületi tudással vagy a hiányzás modellezésével.
+
+E: Miért teljesít rosszul az átlaggal való pótlás a Pannon üzem folyamatadatain?
++ mert figyelmen kívül hagyja, hogy a változók erősen összefüggnek egymással és saját korábbi értékeikkel; a szórást is alábecsüli
+- mert az átlag mindig nulla
+- mert túl lassú
+- mert a folyamatadatok kategorikusak
+= A modellalapú pótlás és az interpoláció sokkal pontosabb.
+
+T: Mit kell tenni a pótolt értékekkel a további elemzésben?
++ megjelölni őket hiányjelző változóval
++ figyelembe venni, hogy a pótlás bizonytalansága nem jelenik meg az eredményben
++ a pótló modell paramétereit csak a tanítóadatokból becsülni
+- a pótolt értékeket valódi mérésnek tekinteni
+= Különben a pótlás az adatszivárgás forrása lehet.
+
+@ sec-kiugro
+E: Mi a mozgómedián előnye a mozgóátlaggal szemben?
++ egy-egy kiugró értéket teljesen figyelmen kívül hagy, a lépcsőszerű változásokat élesen megőrzi
+- gyorsabban számolható
+- minden zajt eltávolít
+- nem igényel ablakméretet
+= A mozgóátlagnál egyetlen hibás érték m szomszédos simított értéket ront el.
+
+E: Mi az „elfedés” jelensége a z-pontszámos kiugróérték-keresésnél?
++ egy nagy hiba annyira megnövelheti a szórást, hogy önmaga már nem is tűnik kiugrónak
+- a kiugró értékek eltakarják a tengelyfeliratokat
+- a z-pontszám mindig nulla
+- a medián elfedi az átlagot
+= Ezért ajánlott a mediánra és a MAD-ra épülő robusztus z-pontszám.
+
+S: Egy minta mediánja 50, a MAD értéke 4. Mekkora az x = 62 érték robusztus z-pontszáma? (két tizedesre)
+> 2,02 ± 0,02
+= z = (62 − 50)/(1,4826 · 4) = 12/5,93 ≈ 2,02.
+
+S: Egy változó kvartilisei Q₁ = 20 és Q₃ = 40. Mekkora a Tukey-szabály felső határa, amely fölött egy érték kiugrónak számít?
+> 70 ± 0
+= IQR = 20; a felső határ Q₃ + 1,5·IQR = 40 + 30 = 70.
+
+E: Mire való a Hampel-szűrő?
++ idősorokban a kiugró értékeket a helyi környezetükhöz méri: a mozgó mediántól k-szoros MAD-nál jobban eltérő pontokat jelöli
+- a teljes adat szórását csökkenti
+- a hiányzó értékeket pótolja
+- a trendet eltávolítja
+= A küszöböt ismert hibákkal kell kalibrálni.
+
+@ sec-transzformaciok
+E: Miért kell skálázni a távolságalapú módszerek bemenetét?
++ mert különben a nagy számértékű változó (például a forintban mért érték) pusztán a nagyságrendje miatt dominálja a távolságot
+- mert a skálázás növeli a pontosságot minden modellnél
+- mert a skálázás eltávolítja a kiugró értékeket
+- nem kell
+= A min–max skálázásnál egyetlen kiugró érték az összes többit szűk sávba szoríthatja.
+
+E: Mi a dummy-csapda?
++ lineáris modellben, ha mind a C jelzőváltozót felvesszük, összegük konstans, és a paraméterek nem azonosíthatók egyértelműen
+- az egy-forró kódolás túl kevés oszlopot ad
+- a kategóriák sorrendje elveszik
+- a célváltozó szerinti kódolás túl lassú
+= Lineáris modelleknél az egyik jelzőt el kell hagyni.
+
+P: Párosítsd a transzformációt az alkalmazási helyzetével!
+~ log(1 + x) :: erősen jobbra ferde, nullát is tartalmazó mennyiségi változó
+~ Box–Cox :: pozitív adatok normálishoz közelítése, λ ML-becsléssel
+~ Yeo–Johnson :: ugyanez nulla és negatív értékekre is
+~ célváltozó szerinti kódolás :: sok értéket felvevő kategorikus változó (csak tanítóadatból számolva)
+= A célváltozó szerinti kódolás a szivárgás tipikus forrása.
+
+@ sec-jellemzovalasztas
+P: Párosítsd a jellemzőkiválasztási módszercsaládot a jellemzőjével!
+~ szűrő :: a modelltől függetlenül, statisztikai mérőszám szerint rangsorol
+~ burkoló :: a modell teljesítménye alapján keres jellemzőhalmazt
+~ beágyazott :: a kiválasztás a tanítás része (lasszó, döntési fa)
+= A szűrő módszerek nem veszik észre a redundanciát és a kölcsönhatásokat.
+
+E: Miért alkalmasabb a kölcsönös információ a Pearson-korrelációnál a Pannon üzem reaktorhőmérsékletének vizsgálatára?
++ mert a korreláció csak lineáris kapcsolatot mér, a kölcsönös információ a nemlineáris függést is kimutatja
+- mert gyorsabban számolható
+- mert mindig nagyobb értéket ad
+- mert csak kategorikus változókra értelmezett
+= A kölcsönös információ akkor és csak akkor nulla, ha a két változó független.
+
+@ sec-szivargas
+T: Melyek az adatszivárgás tipikus formái?
++ jövőbeli információ a jellemzők között
++ előfeldolgozás (skálázás, pótlás, jellemzőkiválasztás) a teljes adaton
++ ugyanannak a vevőnek a rekordjai a tanító- és a teszthalmazban is
++ idősoron véletlen felosztás
+- a tanítóhalmaz véletlenszerű keverése tanítás előtt
+= A szivárgás következménye: a kiértékelés kiváló, az éles működés csalódást okoz.
+
+E: Miért ad a véletlennél jobb eredményt egy tisztán zajos adaton a teljes adaton végzett jellemzőkiválasztás után futtatott keresztvalidáció?
++ mert a kiválasztott jellemzők éppen ezen a mintán mozognak véletlenül együtt a címkékkel, és ez a validációs részekben is megvan
+- mert a zajos adat valójában tartalmaz jelet
+- mert a keresztvalidáció hibás
+- mert a modell túl egyszerű
+= A megoldás a scikit-learn Pipeline, amely minden lépést csak a tanítóadatokon illeszt.

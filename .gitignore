@@ -11,3 +11,7 @@ figures/build/_tmp/
 **/*.quarto_ipynb
 .progress.md
 /site_libs/
+
+# órai anyagok: a diasorok az oktatas-anyagok ágon vannak
+oktatas/diasorok/
+oktatas/.cache/
