@@ -44,7 +44,7 @@
     "href": "index.html#interaktív-anyagok",
     "title": "Adatbányászat",
     "section": "Interaktív anyagok",
-    "text": "Interaktív anyagok\nA webes változatban a fejezetekhez böngészőben futó alkalmazások tartoznak, amelyekkel a módszerek viselkedése paraméterek változtatásával közvetlenül kipróbálható (például a \\(k\\)-közép algoritmus lépései, a PCA forgatása, egy döntési fa építése vagy egy ROC-görbe küszöbe). Minden fejezet kódja Google Colab-jegyzetfüzetként is elérhető, telepítés nélkül futtatható és módosítható. A könyv teljes forrása – a szöveg, a kód, az ábrák és az adatgenerátorok – nyilvános GitHub-tárolóban érhető el; a hibák bejelentését és a javítási javaslatokat ott várom.",
+    "text": "Interaktív anyagok\nA webes változatban a fejezetekhez böngészőben futó alkalmazások tartoznak, amelyekkel a módszerek viselkedése paraméterek változtatásával közvetlenül kipróbálható (például a \\(k\\)-közép algoritmus lépései, a PCA forgatása, egy döntési fa építése vagy egy ROC-görbe küszöbe). Minden fejezet kódja Google Colab-jegyzetfüzetként is elérhető, telepítés nélkül futtatható és módosítható. A könyv teljes forrása – a szöveg, a kód, az ábrák és az adatgenerátorok – nyilvános GitHub-tárolóban érhető el; a hibák bejelentését és a javítási javaslatokat ott várom.\nAz órai munkát fejezetenként egy 90 perces órára szánt, szerkeszthető PowerPoint-diasor (PDF-ben is) és egy önellenőrző teszt segíti. A teszt minden indításkor 12 kérdést sorsol a fejezet kérdésbankjából, és minden válasz után magyarázatot ad, a könyv megfelelő szakaszára mutató linkkel. Az órai anyagok a https://complexsystemsintelligence.github.io/adatbanyaszat/oktatas/ oldalon érhetők el.",
     "crumbs": [
       "Előszó"
     ]
