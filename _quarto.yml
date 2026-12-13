@@ -134,6 +134,9 @@ jupyter: python3
 
 format:
   html:
+    include-in-header:
+      text: |
+        <script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     theme:
       light: [cosmo, _extensions/pannon/pannon.scss, assets/sorozat.scss]
     css: assets/pannon-fonts.css
